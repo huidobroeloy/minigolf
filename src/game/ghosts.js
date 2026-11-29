@@ -13,7 +13,15 @@ export class Ghosts {
   ensure(p) {
     let g = this.map.get(p.id);
     if (g) return g;
-    const mat = new THREE.MeshPhysicalMaterial({ color: p.color, roughness: 0.25, clearcoat: 1, emissive: p.color, emissiveIntensity: 0.12, transparent: true, opacity: 0.8 });
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: p.color,
+      roughness: 0.25,
+      clearcoat: 1,
+      emissive: p.color,
+      emissiveIntensity: 0.12,
+      transparent: true,
+      opacity: 0.8,
+    });
     applyCharacter(mat, p.color);
     const mesh = new THREE.Mesh(this.geo, mat);
     mesh.castShadow = true;

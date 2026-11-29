@@ -76,7 +76,12 @@ export function makeTower(aura = '#ffffff', h = 14, body = '#d8d6c6', { r = 0.85
   // aura: wisps drifting up and around the tower
   const N = wisps;
   const pos = new Float32Array(N * 3);
-  const seeds = Array.from({ length: N }, (_, i) => ({ a: i * 2.399, sp: 0.4 + ((i * 17) % 10) / 12, off: ((i * 31) % 100) / 100, rr: r + (0.15 + ((i * 13) % 10) / 18) * k }));
+  const seeds = Array.from({ length: N }, (_, i) => ({
+    a: i * 2.399,
+    sp: 0.4 + ((i * 17) % 10) / 12,
+    off: ((i * 31) % 100) / 100,
+    rr: r + (0.15 + ((i * 13) % 10) / 18) * k,
+  }));
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const wispPts = new THREE.Points(geo, new THREE.PointsMaterial({
@@ -144,19 +149,33 @@ export function makeTowerInterior() {
     new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, color: '#8fb8e8', fog: false }));
   wall.position.y = 14;
   g.add(wall);
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.3, 48), new THREE.MeshStandardMaterial({ color: '#d6e8f6', emissive: '#6fb8ef', emissiveIntensity: 0.2, roughness: 0.4 }));
+  const floor = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.2, 4.2, 0.3, 48),
+    new THREE.MeshStandardMaterial({ color: '#d6e8f6', emissive: '#6fb8ef', emissiveIntensity: 0.2, roughness: 0.4 }),
+  );
   floor.position.y = -0.15;
   g.add(floor);
   const top = floor.clone();
   top.position.y = 9;
   g.add(top);
-  const eye = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 4.5), new THREE.MeshBasicMaterial({ map: TEX.xanaEye(), transparent: true, color: '#3d8bff', depthWrite: false }));
+  const eye = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.5, 4.5),
+    new THREE.MeshBasicMaterial({ map: TEX.xanaEye(), transparent: true, color: '#3d8bff', depthWrite: false }),
+  );
   eye.rotation.x = -Math.PI / 2;
   eye.position.y = 0.02;
   g.add(eye);
   const rings = [];
   for (let i = 0; i < 3; i++) {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(4.25 + i * 0.5, 4.35 + i * 0.5, 64), new THREE.MeshBasicMaterial({ color: '#9fe8ff', transparent: true, opacity: 0.7 - i * 0.2, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(4.25 + i * 0.5, 4.35 + i * 0.5, 64),
+      new THREE.MeshBasicMaterial({
+        color: '#9fe8ff',
+        transparent: true,
+        opacity: 0.7 - i * 0.2,
+        side: THREE.DoubleSide,
+      }),
+    );
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.01;
     g.add(ring);
@@ -338,7 +357,14 @@ function maskTexture() {
 export function makeKolossus() {
   const g = new THREE.Group();
   const base = '#2b2827';
-  const rock = new THREE.MeshStandardMaterial({ color: base, roughness: 0.95, flatShading: true, emissive: '#ff5a10', emissiveMap: cracks(), emissiveIntensity: 0.45 });
+  const rock = new THREE.MeshStandardMaterial({
+    color: base,
+    roughness: 0.95,
+    flatShading: true,
+    emissive: '#ff5a10',
+    emissiveMap: cracks(),
+    emissiveIntensity: 0.45,
+  });
   const chest = new THREE.MeshStandardMaterial({ color: base, roughness: 0.9, emissive: '#ffffff', emissiveMap: chevrons(), emissiveIntensity: 1.3 });
   const swirl = new THREE.MeshStandardMaterial({ color: base, roughness: 0.9, emissive: '#ffffff', emissiveMap: spiral(), emissiveIntensity: 1.3 });
   const lava = new THREE.MeshStandardMaterial({ color: '#ff9a20', emissive: '#ffa21a', emissiveIntensity: 1.4, roughness: 0.5 });
@@ -365,7 +391,14 @@ export function makeKolossus() {
   head.position.set(0, 21.4, 1.6);
   g.add(head);
   part(new THREE.SphereGeometry(1.2, 16, 12), rock, head, [0, 0.2, -0.6]);
-  const mask = part(new THREE.SphereGeometry(1, 20, 16), new THREE.MeshStandardMaterial({ color: '#f2f2ee', roughness: 0.3 }), head, [0, 0, 0.3], [0, 0, 0], [0.95, 1.3, 0.45]);
+  const mask = part(
+    new THREE.SphereGeometry(1, 20, 16),
+    new THREE.MeshStandardMaterial({ color: '#f2f2ee', roughness: 0.3 }),
+    head,
+    [0, 0, 0.3],
+    [0, 0, 0],
+    [0.95, 1.3, 0.45],
+  );
   part(new THREE.ConeGeometry(0.45, 1.1, 10), mask.material, head, [0, -1.55, 0.35], [Math.PI, 0, 0]);
   const eye = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.1), new THREE.MeshBasicMaterial({ map: maskTexture(), transparent: true, depthWrite: false }));
   eye.position.set(0, 0, 0.78);

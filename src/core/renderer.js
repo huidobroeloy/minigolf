@@ -2,7 +2,16 @@ import * as THREE from 'three';
 import { THEMES, TEX } from '../course/themes.js';
 import { Post } from './post.js';
 
-const SEA_COLORS = { fortune: ['#2a0650', '#b04dff'], sector5: ['#071a5c', '#6f8dff'], volcano: ['#3a0a04', '#ff5a14'], sea: ['#02123a', '#2fc6ff'], network: ['#020414', '#3fa9ff'], carthage: ['#12082e', '#ff3a5a'], skid: ['#000a1e', '#3fffd0'], default: ['#062a7a', '#3fa0ff'] };
+const SEA_COLORS = {
+  fortune: ['#2a0650', '#b04dff'],
+  sector5: ['#071a5c', '#6f8dff'],
+  volcano: ['#3a0a04', '#ff5a14'],
+  sea: ['#02123a', '#2fc6ff'],
+  network: ['#020414', '#3fa9ff'],
+  carthage: ['#12082e', '#ff3a5a'],
+  skid: ['#000a1e', '#3fffd0'],
+  default: ['#062a7a', '#3fa0ff'],
+};
 
 export class Renderer {
   constructor(canvas, quality = 'high') {
@@ -73,7 +82,15 @@ export class Renderer {
 
     // data streams rising out of the sea in the distance
     this.streams = new THREE.Group();
-    const sMat = new THREE.MeshBasicMaterial({ color: '#9fe8ff', transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const sMat = new THREE.MeshBasicMaterial({
+      color: '#9fe8ff',
+      transparent: true,
+      opacity: 0.25,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false,
+    });
     for (let i = 0; i < 26; i++) {
       const h = 20 + Math.random() * 60;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6 + Math.random() * 1.2, h), sMat.clone());
@@ -142,7 +159,10 @@ export class Renderer {
   render(dt) {
     const t = (this.seaMat.uniforms.t.value += dt);
     for (const m of this.streams.children) {
-      m.rotation.y = Math.atan2(this.camera.position.x - (m.position.x + this.streams.position.x), this.camera.position.z - (m.position.z + this.streams.position.z));
+      m.rotation.y = Math.atan2(
+        this.camera.position.x - (m.position.x + this.streams.position.x),
+        this.camera.position.z - (m.position.z + this.streams.position.z),
+      );
       m.material.opacity = 0.1 + 0.12 * (0.5 + 0.5 * Math.sin(t * m.userData.speed + m.userData.phase));
     }
     if (this.post) this.post.render();

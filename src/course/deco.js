@@ -27,7 +27,11 @@ function neonWindows() {
   const g = c.getContext('2d');
   g.fillStyle = '#07020f'; g.fillRect(0, 0, 64, 128);
   for (let y = 4; y < 128; y += 8) for (let x = 4; x < 64; x += 8) {
-    if (Math.random() < 0.45) { g.fillStyle = ['#ff2bd6', '#18f0ff', '#ffe600', '#7a5cff'][Math.floor(Math.random() * 4)]; g.globalAlpha = 0.5 + Math.random() * 0.5; g.fillRect(x, y, 4, 4); }
+    if (Math.random() < 0.45) {
+      g.fillStyle = ['#ff2bd6', '#18f0ff', '#ffe600', '#7a5cff'][Math.floor(Math.random() * 4)];
+      g.globalAlpha = 0.5 + Math.random() * 0.5;
+      g.fillRect(x, y, 4, 4);
+    }
   }
   windowTex = new THREE.CanvasTexture(c);
   windowTex.colorSpace = THREE.SRGBColorSpace;
@@ -58,7 +62,15 @@ export function decorate(sector, course, group, rng) {
       top.position.set(p.x, m.position.y + h / 2 + 0.3, p.z);
     }
     ambient = (dt) => {
-      if (rand() < 0.7) em.spawn({ pos: [area.x - area.w / 2, minY + rand() * 3, area.z + (rand() - 0.5) * area.d], vel: [4 + rand() * 3, 0.3, (rand() - 0.5)], color: '#e8c48e', size: 0.25 + rand() * 0.3, life: area.w / 5, drag: 0 });
+      if (rand() < 0.7)
+        em.spawn({
+          pos: [area.x - area.w / 2, minY + rand() * 3, area.z + (rand() - 0.5) * area.d],
+          vel: [4 + rand() * 3, 0.3, rand() - 0.5],
+          color: '#e8c48e',
+          size: 0.25 + rand() * 0.3,
+          life: area.w / 5,
+          drag: 0,
+        });
     };
   } else if (sector === 'forest') {
     const bark = new THREE.MeshStandardMaterial({ map: TEX.bark(), roughness: 1 });
@@ -72,8 +84,22 @@ export function decorate(sector, course, group, rng) {
       crown.scale.y = 0.5;
     }
     ambient = (dt) => {
-      if (rand() < 0.25) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY + 0.5 + rand() * 3, area.z + (rand() - 0.5) * area.d], vel: [(rand() - 0.5) * 0.6, 0.2, (rand() - 0.5) * 0.6], color: '#d6ff6a', size: 0.12, life: 3 });
-      if (rand() < 0.15) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY + 6, area.z + (rand() - 0.5) * area.d], vel: [0.6, -0.8, 0.2], color: '#7fbf3a', size: 0.22, life: 7 });
+      if (rand() < 0.25)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY + 0.5 + rand() * 3, area.z + (rand() - 0.5) * area.d],
+          vel: [(rand() - 0.5) * 0.6, 0.2, (rand() - 0.5) * 0.6],
+          color: '#d6ff6a',
+          size: 0.12,
+          life: 3,
+        });
+      if (rand() < 0.15)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY + 6, area.z + (rand() - 0.5) * area.d],
+          vel: [0.6, -0.8, 0.2],
+          color: '#7fbf3a',
+          size: 0.22,
+          life: 7,
+        });
     };
   } else if (sector === 'ice') {
     const ice = new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: 0.1, transmission: 0.4, thickness: 1, flatShading: true });
@@ -106,7 +132,14 @@ export function decorate(sector, course, group, rng) {
       }
     });
     ambient = (dt) => {
-      for (let i = 0; i < 2; i++) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY + 9, area.z + (rand() - 0.5) * area.d], vel: [0.3, -1.2 - rand(), 0], color: '#ffffff', size: 0.12 + rand() * 0.1, life: 9 });
+      for (let i = 0; i < 2; i++)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY + 9, area.z + (rand() - 0.5) * area.d],
+          vel: [0.3, -1.2 - rand(), 0],
+          color: '#ffffff',
+          size: 0.12 + rand() * 0.1,
+          life: 9,
+        });
     };
   } else if (sector === 'mountain') {
     const rockMat = new THREE.MeshStandardMaterial({ map: TEX.rock(), roughness: 1, flatShading: true });
@@ -122,7 +155,14 @@ export function decorate(sector, course, group, rng) {
       }
     }
     ambient = (dt) => {
-      if (rand() < 0.3) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY - 1 + rand() * 2, area.z + (rand() - 0.5) * area.d], vel: [0.5, 0.15, 0], color: '#e8dcd8', size: 1.2 + rand() * 1.5, life: 6 });
+      if (rand() < 0.3)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY - 1 + rand() * 2, area.z + (rand() - 0.5) * area.d],
+          vel: [0.5, 0.15, 0],
+          color: '#e8dcd8',
+          size: 1.2 + rand() * 1.5,
+          life: 6,
+        });
     };
   } else if (sector === 'sector5') {
     const white = std('#f4f7ff', { roughness: 0.35, emissive: '#2a4cff', emissiveIntensity: 0.15 });
@@ -143,11 +183,25 @@ export function decorate(sector, course, group, rng) {
     ring.rotation.x = Math.PI / 2;
     anim.push((t) => { ring.rotation.z = t * 0.03; });
     ambient = (dt) => {
-      if (rand() < 0.4) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY - 3, area.z + (rand() - 0.5) * area.d], vel: [0, 1.2, 0], color: '#7fa6ff', size: 0.18, life: 8 });
+      if (rand() < 0.4)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY - 3, area.z + (rand() - 0.5) * area.d],
+          vel: [0, 1.2, 0],
+          color: '#7fa6ff',
+          size: 0.18,
+          life: 8,
+        });
     };
   } else if (sector === 'volcano') {
     // basalt spires rising out of a lava lake, ash drifting up
-    const rockMat = new THREE.MeshStandardMaterial({ map: TEX.basalt(), roughness: 1, flatShading: true, emissive: '#ffffff', emissiveMap: TEX.basalt(), emissiveIntensity: 0.25 });
+    const rockMat = new THREE.MeshStandardMaterial({
+      map: TEX.basalt(),
+      roughness: 1,
+      flatShading: true,
+      emissive: '#ffffff',
+      emissiveMap: TEX.basalt(),
+      emissiveIntensity: 0.25,
+    });
     for (const p of ringPoints(course, rng, 12, 6, 26)) {
       const h = rng.range(8, 24), r = rng.range(1.4, 3.6);
       const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r, h, 6), rockMat));
@@ -159,7 +213,14 @@ export function decorate(sector, course, group, rng) {
     lava.position.set(c.x, minY - 9, c.z);
     anim.push((t) => { lava.material.color.setHSL(0.04 + Math.sin(t * 0.7) * 0.01, 1, 0.45 + Math.sin(t * 1.3) * 0.05); });
     ambient = (dt) => {
-      for (let i = 0; i < 2; i++) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY - 6, area.z + (rand() - 0.5) * area.d], vel: [(rand() - 0.5) * 0.5, 1.2 + rand(), 0], color: rand() < 0.3 ? '#ffb02a' : '#5a4a46', size: 0.12 + rand() * 0.12, life: 8 });
+      for (let i = 0; i < 2; i++)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY - 6, area.z + (rand() - 0.5) * area.d],
+          vel: [(rand() - 0.5) * 0.5, 1.2 + rand(), 0],
+          color: rand() < 0.3 ? '#ffb02a' : '#5a4a46',
+          size: 0.12 + rand() * 0.12,
+          life: 8,
+        });
     };
   } else if (sector === 'sea') {
     // the Digital Sea: data-coral columns, rising bubbles, the Skidbladnir cruising past
@@ -190,7 +251,14 @@ export function decorate(sector, course, group, rng) {
       kong.arms.forEach((a, i) => { a.rotation.y = Math.sin(t * 0.5 + i) * 0.12; a.rotation.z = Math.sin(t * 0.4 + i * 1.7) * 0.1; });
     });
     ambient = (dt) => {
-      for (let i = 0; i < 3; i++) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY - 4, area.z + (rand() - 0.5) * area.d], vel: [(rand() - 0.5) * 0.3, 1 + rand() * 1.5, 0], color: '#bff2ff', size: 0.1 + rand() * 0.15, life: 9 });
+      for (let i = 0; i < 3; i++)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY - 4, area.z + (rand() - 0.5) * area.d],
+          vel: [(rand() - 0.5) * 0.3, 1 + rand() * 1.5, 0],
+          color: '#bff2ff',
+          size: 0.1 + rand() * 0.15,
+          life: 9,
+        });
     };
   } else if (sector === 'network') {
     // the Network: floating data blocks, light streams racing past, the Hub sphere far off
@@ -204,11 +272,23 @@ export function decorate(sector, course, group, rng) {
       const spd = rng.range(0.2, 0.7), ph = rng.range(0, 6);
       anim.push((t) => { m.position.y += Math.sin(t * spd + ph) * 0.004; edges.position.copy(m.position); });
     }
-    const hub = add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ color: '#3fa9ff', wireframe: true, transparent: true, opacity: 0.35 })));
+    const hub = add(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(10, 32, 16),
+        new THREE.MeshBasicMaterial({ color: '#3fa9ff', wireframe: true, transparent: true, opacity: 0.35 }),
+      ),
+    );
     hub.position.set(c.x, minY + 18, course.bounds.max.z + 40);
     anim.push((t) => { hub.rotation.y = t * 0.08; });
     ambient = (dt) => {
-      if (rand() < 0.8) em.spawn({ pos: [area.x - area.w / 2, minY + rand() * 10 - 3, area.z + (rand() - 0.5) * area.d], vel: [18 + rand() * 10, 0, 0], color: rand() < 0.5 ? '#3fa9ff' : '#ffffff', size: 0.1, life: area.w / 18 });
+      if (rand() < 0.8)
+        em.spawn({
+          pos: [area.x - area.w / 2, minY + rand() * 10 - 3, area.z + (rand() - 0.5) * area.d],
+          vel: [18 + rand() * 10, 0, 0],
+          color: rand() < 0.5 ? '#3fa9ff' : '#ffffff',
+          size: 0.1,
+          life: area.w / 18,
+        });
     };
   } else if (sector === 'cortex') {
     // the Cortex: blocks of terrain drifting up and down in the void, inside a great sphere
@@ -222,11 +302,29 @@ export function decorate(sector, course, group, rng) {
       const spd = rng.range(0.3, 0.9), ph = rng.range(0, 6), amp = rng.range(0.004, 0.012);
       anim.push((t) => { m.position.y += Math.sin(t * spd + ph) * amp; edges.position.copy(m.position); });
     }
-    const shell = add(new THREE.Mesh(new THREE.SphereGeometry(90, 32, 20), new THREE.MeshBasicMaterial({ color: '#7a4bff', wireframe: true, transparent: true, opacity: 0.12, side: THREE.BackSide })));
+    const shell = add(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(90, 32, 20),
+        new THREE.MeshBasicMaterial({
+          color: '#7a4bff',
+          wireframe: true,
+          transparent: true,
+          opacity: 0.12,
+          side: THREE.BackSide,
+        }),
+      ),
+    );
     shell.position.set(c.x, minY, c.z);
     anim.push((t) => { shell.rotation.y = t * 0.02; });
     ambient = (dt) => {
-      if (rand() < 0.5) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY - 6, area.z + (rand() - 0.5) * area.d], vel: [0, 2 + rand() * 2, 0], color: rand() < 0.5 ? '#9a6bff' : '#ffffff', size: 0.12, life: 6 });
+      if (rand() < 0.5)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY - 6, area.z + (rand() - 0.5) * area.d],
+          vel: [0, 2 + rand() * 2, 0],
+          color: rand() < 0.5 ? '#9a6bff' : '#ffffff',
+          size: 0.12,
+          life: 6,
+        });
     };
   } else if (sector === 'fortune') {
     const tex = neonWindows();
@@ -234,18 +332,46 @@ export function decorate(sector, course, group, rng) {
     for (const p of ringPoints(course, rng, 18, 6, 30)) {
       const w = rng.range(3, 7), h = rng.range(15, 38);
       const t2 = tex.clone(); t2.needsUpdate = true; t2.repeat.set(w / 4, h / 8);
-      const m = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ map: t2, emissive: '#ffffff', emissiveMap: t2, emissiveIntensity: 0.9, roughness: 0.6 })));
+      const m = add(
+        new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, w),
+          new THREE.MeshStandardMaterial({
+            map: t2,
+            emissive: '#ffffff',
+            emissiveMap: t2,
+            emissiveIntensity: 0.9,
+            roughness: 0.6,
+          }),
+        ),
+      );
       m.position.set(p.x, minY - 25 + h / 2, p.z);
       const strip = add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.25, w + 0.1), new THREE.MeshBasicMaterial({ color: rng.pick(neonColors) })));
       strip.position.set(p.x, m.position.y + h / 2 - 0.3, p.z);
     }
     // holographic slot-machine sign
-    const sign = add(new THREE.Mesh(new THREE.PlaneGeometry(8, 3), new THREE.MeshBasicMaterial({ map: fortuneSign(), transparent: true, side: THREE.DoubleSide, depthWrite: false })));
+    const sign = add(
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 3),
+        new THREE.MeshBasicMaterial({
+          map: fortuneSign(),
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      ),
+    );
     sign.position.set(c.x, minY + 9, course.bounds.max.z + 6);
     sign.rotation.y = Math.PI; // face the tee
     anim.push((t) => { sign.material.opacity = 0.75 + Math.sin(t * 13) * 0.1 + (Math.random() < 0.03 ? -0.5 : 0); });
     ambient = (dt) => {
-      for (let i = 0; i < 3; i++) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY + 10, area.z + (rand() - 0.5) * area.d], vel: [0, -14, 0], color: rand() < 0.5 ? '#7a9cff' : '#ff7ae8', size: 0.08, life: 0.9 });
+      for (let i = 0; i < 3; i++)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY + 10, area.z + (rand() - 0.5) * area.d],
+          vel: [0, -14, 0],
+          color: rand() < 0.5 ? '#7a9cff' : '#ff7ae8',
+          size: 0.08,
+          life: 0.9,
+        });
     };
   }
 
@@ -262,21 +388,49 @@ export function decorate(sector, course, group, rng) {
       const spd = rng.range(0.2, 0.6), ph = rng.range(0, 6);
       anim.push((t) => { m.position.y += Math.sin(t * spd + ph) * 0.006; edges.position.copy(m.position); });
     }
-    const core = add(new THREE.Mesh(new THREE.SphereGeometry(7, 32, 20), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ff3a5a', emissiveIntensity: 0.35, roughness: 0.2 })));
+    const core = add(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(7, 32, 20),
+        new THREE.MeshStandardMaterial({
+          color: '#ffffff',
+          emissive: '#ff3a5a',
+          emissiveIntensity: 0.35,
+          roughness: 0.2,
+        }),
+      ),
+    );
     core.position.set(c.x, minY + 14, course.bounds.max.z + 45);
     const ring = add(new THREE.Mesh(new THREE.TorusGeometry(10, 0.25, 8, 64), new THREE.MeshBasicMaterial({ color: '#ff3a5a' })));
     ring.position.copy(core.position);
     anim.push((t) => { ring.rotation.x = t * 0.3; ring.rotation.y = t * 0.2; core.material.emissiveIntensity = 0.3 + 0.1 * Math.sin(t * 1.5); });
     ambient = (dt) => {
-      if (rand() < 0.5) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY - 4, area.z + (rand() - 0.5) * area.d], vel: [0, 2.5 + rand() * 2, 0], color: rand() < 0.4 ? '#ff3a5a' : '#ffffff', size: 0.12, life: 6 });
+      if (rand() < 0.5)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY - 4, area.z + (rand() - 0.5) * area.d],
+          vel: [0, 2.5 + rand() * 2, 0],
+          color: rand() < 0.4 ? '#ff3a5a' : '#ffffff',
+          size: 0.12,
+          life: 6,
+        });
     };
   } else if (sector === 'skid') {
     // the depths: the Skidbladnir cruising far off, kelp-like light streaks, the abyss glowing below
     const skid = makeSkid();
     skid.position.set(c.x + course.size.x / 2 + 22, minY + 6, c.z);
     deco.add(skid);
-    anim.push((t) => { skid.position.z = c.z + Math.sin(t * 0.05) * 30; skid.rotation.y = Math.cos(t * 0.05) > 0 ? 0 : Math.PI; skid.position.y = minY + 6 + Math.sin(t * 0.4) * 0.8; });
-    const kelpMat = new THREE.MeshBasicMaterial({ color: '#3fffd0', transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    anim.push((t) => {
+      skid.position.z = c.z + Math.sin(t * 0.05) * 30;
+      skid.rotation.y = Math.cos(t * 0.05) > 0 ? 0 : Math.PI;
+      skid.position.y = minY + 6 + Math.sin(t * 0.4) * 0.8;
+    });
+    const kelpMat = new THREE.MeshBasicMaterial({
+      color: '#3fffd0',
+      transparent: true,
+      opacity: 0.18,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
     for (const p of ringPoints(course, rng, 20, 3, 22)) {
       const h = rng.range(6, 16);
       const k = add(new THREE.Mesh(new THREE.PlaneGeometry(0.4, h, 1, 8), kelpMat));
@@ -285,7 +439,14 @@ export function decorate(sector, course, group, rng) {
       anim.push((t) => { k.rotation.z = Math.sin(t * 0.6 + ph) * 0.12; k.lookAt(c.x, k.position.y, c.z); });
     }
     ambient = (dt) => {
-      for (let i = 0; i < 2; i++) em.spawn({ pos: [area.x + (rand() - 0.5) * area.w, minY - 4, area.z + (rand() - 0.5) * area.d], vel: [(rand() - 0.5) * 0.3, 1.5 + rand() * 1.5, (rand() - 0.5) * 0.3], color: rand() < 0.5 ? '#bfffef' : '#7affe0', size: 0.1 + rand() * 0.08, life: 7 });
+      for (let i = 0; i < 2; i++)
+        em.spawn({
+          pos: [area.x + (rand() - 0.5) * area.w, minY - 4, area.z + (rand() - 0.5) * area.d],
+          vel: [(rand() - 0.5) * 0.3, 1.5 + rand() * 1.5, (rand() - 0.5) * 0.3],
+          color: rand() < 0.5 ? '#bfffef' : '#7affe0',
+          size: 0.1 + rand() * 0.08,
+          life: 7,
+        });
     };
   }
 
@@ -314,7 +475,14 @@ export function decorate(sector, course, group, rng) {
       em.update(dt);
     },
     dust(p) {
-      em.spawn({ pos: [p.x + (rand() - 0.5) * 0.4, p.y + 0.1, p.z + (rand() - 0.5) * 0.4], vel: [(rand() - 0.5), 0.6 + rand() * 0.5, (rand() - 0.5)], color: sector === 'mountain' ? '#9a8b7c' : '#e2c08c', size: 0.3 + rand() * 0.3, life: 1.0, drag: 1 });
+      em.spawn({
+        pos: [p.x + (rand() - 0.5) * 0.4, p.y + 0.1, p.z + (rand() - 0.5) * 0.4],
+        vel: [rand() - 0.5, 0.6 + rand() * 0.5, rand() - 0.5],
+        color: sector === 'mountain' ? '#9a8b7c' : '#e2c08c',
+        size: 0.3 + rand() * 0.3,
+        life: 1.0,
+        drag: 1,
+      });
     },
     dispose() { em.dispose(); group.remove(deco); },
   };
@@ -362,7 +530,16 @@ function atmosphere(sector, course, add, anim, rng) {
   // light shafts slanting down round the course, slowly breathing (fewer on low quality)
   const n = lowQuality() ? Math.ceil(A.n / 2) : A.n;
   for (let i = 0; i < n; i++) {
-    const mat = new THREE.MeshBasicMaterial({ color: A.shaft, map: tex, transparent: true, opacity: A.a, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const mat = new THREE.MeshBasicMaterial({
+      color: A.shaft,
+      map: tex,
+      transparent: true,
+      opacity: A.a,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false,
+    });
     const h = rng.range(30, 46);
     const m = add(new THREE.Mesh(new THREE.CylinderGeometry(rng.range(0.5, 1.2), rng.range(2.5, 4.5), h, 16, 1, true), mat));
     const a = rng.range(0, Math.PI * 2), r = base * rng.range(0.3, 1.2) + rng.range(2, 10);
@@ -372,7 +549,16 @@ function atmosphere(sector, course, add, anim, rng) {
     anim.push((t) => { mat.opacity = A.a * (0.6 + 0.4 * Math.sin(t * sp + ph)); });
   }
   // a soft glow along the horizon in the sector's colour
-  const glowMat = new THREE.MeshBasicMaterial({ color: A.horizon, map: tex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide, fog: false });
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: A.horizon,
+    map: tex,
+    transparent: true,
+    opacity: 0.22,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.BackSide,
+    fog: false,
+  });
   const ring = add(new THREE.Mesh(new THREE.CylinderGeometry(base + 120, base + 120, 70, 48, 1, true), glowMat));
   ring.position.set(c.x, minY - 20, c.z);
 }
@@ -402,7 +588,10 @@ export function makeSkid() {
   const body = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 14), hull);
   body.scale.set(1.4, 0.9, 3.2);
   g.add(body);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#8fd8ff', transparent: true, opacity: 0.6, roughness: 0.05 }));
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.6, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshPhysicalMaterial({ color: '#8fd8ff', transparent: true, opacity: 0.6, roughness: 0.05 }),
+  );
   dome.position.set(0, 0.7, 1.4);
   g.add(dome);
   for (const s of [-1, 1]) {

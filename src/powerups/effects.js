@@ -238,7 +238,22 @@ export class EffectManager {
         const from = c.positionOf(fx.from), to = c.ball.mesh.position.clone();
         if (from) for (let i = 0; i < 24; i++) {
           const k = i / 24;
-          setTimeout(() => this.particles?.spawn({ pos: [from.x + (to.x - from.x) * k, Math.max(from.y, to.y) + 0.6 + Math.sin(k * Math.PI) * 1.5, from.z + (to.z - from.z) * k], vel: [0, 0.3, 0], color: i % 2 ? '#ffcc55' : '#ffffff', size: 0.16, life: 0.5, gravity: 0 }), i * 40);
+          setTimeout(
+            () =>
+              this.particles?.spawn({
+                pos: [
+                  from.x + (to.x - from.x) * k,
+                  Math.max(from.y, to.y) + 0.6 + Math.sin(k * Math.PI) * 1.5,
+                  from.z + (to.z - from.z) * k,
+                ],
+                vel: [0, 0.3, 0],
+                color: i % 2 ? '#ffcc55' : '#ffffff',
+                size: 0.16,
+                life: 0.5,
+                gravity: 0,
+              }),
+            i * 40,
+          );
         }
         c.ui.bigToast('🚀 TORPEDO!', `${fromName} fired the Skid's torpedo at you`, 'bad');
         setTimeout(() => {
@@ -311,7 +326,16 @@ export class EffectManager {
     const mesh = thing.model || thing.mesh;
     if (mesh) mesh.visible = false;
     const at = mesh ? mesh.position : thing.cur;
-    if (at) for (let i = 0; i < 40; i++) this.particles?.spawn({ pos: [at.x, at.y + 0.4, at.z], vel: [(Math.random() - 0.5) * 4, Math.random() * 3, (Math.random() - 0.5) * 4], color: i % 2 ? '#ffffff' : color, size: 0.14, life: 0.9, gravity: 4 });
+    if (at)
+      for (let i = 0; i < 40; i++)
+        this.particles?.spawn({
+          pos: [at.x, at.y + 0.4, at.z],
+          vel: [(Math.random() - 0.5) * 4, Math.random() * 3, (Math.random() - 0.5) * 4],
+          color: i % 2 ? '#ffffff' : color,
+          size: 0.14,
+          life: 0.9,
+          gravity: 4,
+        });
     this.slashed.push({ thing, body, mesh, until: t + secs });
   }
 
@@ -323,7 +347,15 @@ export class EffectManager {
     const s = m.at(t);
     m.agent = { by: fx.from, until: t + 12, pos: { x: s.x, y: s.y, z: s.z, ry: s.ry || 0 }, target: null };
     const at = m.model.position;
-    for (let i = 0; i < 30; i++) this.particles?.spawn({ pos: [at.x, at.y + 0.5, at.z], vel: [(Math.random() - 0.5) * 3, Math.random() * 3, (Math.random() - 0.5) * 3], color: i % 2 ? '#ff2a2a' : '#200000', size: 0.14, life: 0.8, gravity: 2 });
+    for (let i = 0; i < 30; i++)
+      this.particles?.spawn({
+        pos: [at.x, at.y + 0.5, at.z],
+        vel: [(Math.random() - 0.5) * 3, Math.random() * 3, (Math.random() - 0.5) * 3],
+        color: i % 2 ? '#ff2a2a' : '#200000',
+        size: 0.14,
+        life: 0.8,
+        gravity: 2,
+      });
     sfx.play('debuff');
     if (fx.from === this.client.myId) this.client.startAgent(fx.params.i, m);
   }
@@ -365,7 +397,13 @@ export class EffectManager {
     const c = this.client;
     if (!this.course) return;
     const t0 = m.at / 1000, dur = (m.dur ?? 20000) / 1000;
-    const sub = { rage: 'every monster is enraged', glitch: 'the floor is glitching', mirror: 'the world is mirrored', swarm: 'a Kankrelat swarm is loose' }[m.kind] || '';
+    const sub =
+      {
+        rage: 'every monster is enraged',
+        glitch: 'the floor is glitching',
+        mirror: 'the world is mirrored',
+        swarm: 'a Kankrelat swarm is loose',
+      }[m.kind] || '';
     c.ui.bigToast('⚠️ XANA ATTACK', sub, 'bad');
     c.ui.comms?.say('xanaAttack', {}, { force: true });
     sfx.play('buzzer');
@@ -389,7 +427,15 @@ export class EffectManager {
         const slick = i % 2 === 0, r = 1.1 + rng.next() * 0.6;
         if ((this.course.cups || [this.course.cup]).some((cp) => cp && Math.hypot(cp.x - pt.x, cp.z - pt.z) < r + 1)) continue; // never over a cup
         const zone = { kind: 'slow', mul: slick ? 0.15 : 4, contains: (p) => Math.hypot(p.x - pt.x, p.z - pt.z) <= r, glitch: true };
-        const mesh = new THREE.Mesh(new THREE.CircleGeometry(r, 6), new THREE.MeshBasicMaterial({ color: slick ? '#7ff6ff' : '#ff2a6a', transparent: true, opacity: 0.45, depthWrite: false }));
+        const mesh = new THREE.Mesh(
+          new THREE.CircleGeometry(r, 6),
+          new THREE.MeshBasicMaterial({
+            color: slick ? '#7ff6ff' : '#ff2a6a',
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+          }),
+        );
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(pt.x, pt.y + 0.03, pt.z);
         this.group.add(mesh);
@@ -435,7 +481,15 @@ export class EffectManager {
     if (L < 0.5 || L > 5.5) return;
     const cx = (a[0] + b[0]) / 2, cz = (a[2] + b[2]) / 2, y = Math.min(a[1], b[1]);
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(dx, dz));
-    const mat = new THREE.MeshPhysicalMaterial({ color: '#ffd1f0', emissive: '#ff6ad5', emissiveIntensity: 0.6, roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0.85 });
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: '#ffd1f0',
+      emissive: '#ff6ad5',
+      emissiveIntensity: 0.6,
+      roughness: 0.15,
+      clearcoat: 1,
+      transparent: true,
+      opacity: 0.85,
+    });
     let mesh, body;
     if (kind === 'bridge') {
       mesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, L + 0.6), mat);
@@ -453,7 +507,14 @@ export class EffectManager {
     this.creations.push({ mesh, body, start, until: start + 30, mat });
     for (let i = 0; i < 40; i++) {
       const k = Math.random();
-      this.particles?.spawn({ pos: [a[0] + dx * k, y + 0.3, a[2] + dz * k], vel: [(Math.random() - 0.5), 1.5 + Math.random(), (Math.random() - 0.5)], color: '#ff8ad8', size: 0.2, life: 1, gravity: 1 });
+      this.particles?.spawn({
+        pos: [a[0] + dx * k, y + 0.3, a[2] + dz * k],
+        vel: [Math.random() - 0.5, 1.5 + Math.random(), Math.random() - 0.5],
+        color: '#ff8ad8',
+        size: 0.2,
+        life: 1,
+        gravity: 1,
+      });
     }
     sfx.play('use');
   }
@@ -461,7 +522,10 @@ export class EffectManager {
   setShield(on) {
     this.shield = on;
     if (on && !this.shieldMesh && this.group) {
-      this.shieldMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), new THREE.MeshBasicMaterial({ color: '#5fd4ff', wireframe: true, transparent: true, opacity: 0.7 }));
+      this.shieldMesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.55, 1),
+        new THREE.MeshBasicMaterial({ color: '#5fd4ff', wireframe: true, transparent: true, opacity: 0.7 }),
+      );
       this.group.add(this.shieldMesh);
     }
     if (!on && this.shieldMesh) { this.shieldMesh.parent?.remove(this.shieldMesh); this.shieldMesh = null; }
@@ -472,7 +536,14 @@ export class EffectManager {
     const col = CATEGORY_COLORS[cat] || '#ffffff';
     for (let i = 0; i < 24; i++) {
       const a = Math.random() * Math.PI * 2;
-      this.particles?.spawn({ pos: [pos.x, pos.y + 0.5, pos.z], vel: [Math.cos(a) * 2, 1 + Math.random() * 2.5, Math.sin(a) * 2], color: i % 3 ? col : '#ffffff', size: 0.14, life: 0.8, gravity: 3 });
+      this.particles?.spawn({
+        pos: [pos.x, pos.y + 0.5, pos.z],
+        vel: [Math.cos(a) * 2, 1 + Math.random() * 2.5, Math.sin(a) * 2],
+        color: i % 3 ? col : '#ffffff',
+        size: 0.14,
+        life: 0.8,
+        gravity: 3,
+      });
     }
   }
 
@@ -482,7 +553,16 @@ export class EffectManager {
     this.active = { ...this.pending };
     this.pending = {};
     const a = this.active;
-    const res = { chip: !!a.chip, powerMul: (a.leash ? 0.5 : 1) * (a.venom ? 0.75 : 1), steady: !!a.steady, triplicate: !!a.triplicate, glide: !!a.wings, fly: !!a.overwing, hover: !!a.overboard, stun: !!a.stun };
+    const res = {
+      chip: !!a.chip,
+      powerMul: (a.leash ? 0.5 : 1) * (a.venom ? 0.75 : 1),
+      steady: !!a.steady,
+      triplicate: !!a.triplicate,
+      glide: !!a.wings,
+      fly: !!a.overwing,
+      hover: !!a.overboard,
+      stun: !!a.stun,
+    };
     if (a.leash) {
       const p = this.client.ball.pos;
       this.leash = { anchor: new THREE.Vector3(p.x, p.y, p.z), len: 3.2 };
@@ -628,7 +708,14 @@ export class EffectManager {
       ball.state = 'moving';
       ball.body.setLinvel({ x: Math.cos(a) * sp, y: 1.2, z: Math.sin(a) * sp }, true);
       const p = ball.pos;
-      for (let i = 0; i < 18; i++) this.particles?.spawn({ pos: [p.x, p.y, p.z], vel: [(Math.random() - 0.5) * 1.5, 0.5 + Math.random(), (Math.random() - 0.5) * 1.5], color: i % 2 ? '#9bd86a' : '#c9f08a', size: 0.22, life: 1.1 });
+      for (let i = 0; i < 18; i++)
+        this.particles?.spawn({
+          pos: [p.x, p.y, p.z],
+          vel: [(Math.random() - 0.5) * 1.5, 0.5 + Math.random(), (Math.random() - 0.5) * 1.5],
+          color: i % 2 ? '#9bd86a' : '#c9f08a',
+          size: 0.22,
+          life: 1.1,
+        });
       sfx.play('burp');
     }
     for (const s of this.swarms) for (const m of s.monsters) m.update(t);

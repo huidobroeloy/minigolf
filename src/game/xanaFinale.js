@@ -26,7 +26,11 @@ export class XanaFinale {
     this.scene.add(this.group);
     this.fx = new Emitter(this.group, { max: 1200 });
     this.build(winners);
-    const fake = { center: new THREE.Vector3(0, 0, 0), size: new THREE.Vector3(36, 4, 36), bounds: new THREE.Box3(new THREE.Vector3(-18, 0, -18), new THREE.Vector3(18, 4, 18)) };
+    const fake = {
+      center: new THREE.Vector3(0, 0, 0),
+      size: new THREE.Vector3(36, 4, 36),
+      bounds: new THREE.Box3(new THREE.Vector3(-18, 0, -18), new THREE.Vector3(18, 4, 18)),
+    };
     this.renderer.applyTheme('forest', fake);
     this.skip = () => { if (this.t > 1) this.finish(); };
     window.addEventListener('pointerdown', this.skip);
@@ -67,7 +71,14 @@ export class XanaFinale {
         m.position.set(cx, 0, cz);
         m.receiveShadow = true;
         g.add(m);
-        this.chunks.push({ m, cx, cz, spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(1.6), vy: 0, fall: null });
+        this.chunks.push({
+          m,
+          cx,
+          cz,
+          spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(1.6),
+          vy: 0,
+          fall: null,
+        });
       }
     }
     // the Digital Sea far below
@@ -89,7 +100,16 @@ export class XanaFinale {
     this.tower = makeTower('#ff2a2a', 15, TOWER_BODY.forest);
     this.tower.position.set(0, 0, -8);
     g.add(this.tower);
-    this.shield = new THREE.Mesh(new THREE.SphereGeometry(3.4, 32, 20), new THREE.MeshBasicMaterial({ color: '#ff2a2a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    this.shield = new THREE.Mesh(
+      new THREE.SphereGeometry(3.4, 32, 20),
+      new THREE.MeshBasicMaterial({
+        color: '#ff2a2a',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
     this.shield.position.set(0, 2, -8);
     g.add(this.shield);
     // Aelita
@@ -133,7 +153,15 @@ export class XanaFinale {
         this.repelled = true;
         sfx.play('laser'); sfx.play('wall', 4);
         this.ui.finaleText('ACCESS DENIED', 'XANA’s shield throws Aelita back');
-        for (let i = 0; i < 60; i++) this.fx.spawn({ pos: [0, 1.5, -4.6], vel: [(Math.random() - 0.5) * 8, Math.random() * 5, Math.random() * 6], color: i % 2 ? '#ff2a2a' : '#ffb0b0', size: 0.25, life: 0.8, gravity: 4 });
+        for (let i = 0; i < 60; i++)
+          this.fx.spawn({
+            pos: [0, 1.5, -4.6],
+            vel: [(Math.random() - 0.5) * 8, Math.random() * 5, Math.random() * 6],
+            color: i % 2 ? '#ff2a2a' : '#ffb0b0',
+            size: 0.25,
+            life: 0.8,
+            gravity: 4,
+          });
       }
       const u = Math.min(1, (t - 4.6) / 1.1);
       this.aelita.position.set(0, Math.sin(u * Math.PI) * 2.2, THREE.MathUtils.lerp(-4.4, 4, u));
@@ -148,7 +176,12 @@ export class XanaFinale {
     this.kolossus.position.y = THREE.MathUtils.lerp(-34, -3, rise);
     if (t > 6.4 && !this.risen) { this.risen = true; sfx.play('rumble'); this.ui.finaleText('THE KOLOSSUS', 'XANA’s ultimate monster'); }
     // 10–12 s: arm up… SMASH
-    if (t > 10) this.kolossus.userData.slam?.(t < 11.4 ? THREE.MathUtils.lerp(0.77, 0, THREE.MathUtils.smoothstep(t, 10, 11.2)) : THREE.MathUtils.lerp(0, 1, THREE.MathUtils.smoothstep(t, 11.4, 11.9)));
+    if (t > 10)
+      this.kolossus.userData.slam?.(
+        t < 11.4
+          ? THREE.MathUtils.lerp(0.77, 0, THREE.MathUtils.smoothstep(t, 10, 11.2))
+          : THREE.MathUtils.lerp(0, 1, THREE.MathUtils.smoothstep(t, 11.4, 11.9)),
+      );
     if (t > 11.9 && !this.smashed) {
       this.smashed = true;
       sfx.play('rumble'); sfx.play('splash');
@@ -156,7 +189,15 @@ export class XanaFinale {
       this.ui.finaleText('THE SECTOR IS FALLING', '');
       const impact = new THREE.Vector2(0, -6);
       for (const c of this.chunks) c.fall = 11.9 + new THREE.Vector2(c.cx, c.cz).distanceTo(impact) * 0.09 + Math.random() * 0.25;
-      for (let i = 0; i < 120; i++) this.fx.spawn({ pos: [(Math.random() - 0.5) * 6, 0.5, -6 + (Math.random() - 0.5) * 6], vel: [(Math.random() - 0.5) * 14, Math.random() * 12, (Math.random() - 0.5) * 14], color: i % 3 ? '#6b4a2a' : '#ff7a1a', size: 0.35, life: 1.6, gravity: 9 });
+      for (let i = 0; i < 120; i++)
+        this.fx.spawn({
+          pos: [(Math.random() - 0.5) * 6, 0.5, -6 + (Math.random() - 0.5) * 6],
+          vel: [(Math.random() - 0.5) * 14, Math.random() * 12, (Math.random() - 0.5) * 14],
+          color: i % 3 ? '#6b4a2a' : '#ff7a1a',
+          size: 0.35,
+          life: 1.6,
+          gravity: 9,
+        });
     }
     // the ground breaks up and drops into the Digital Sea; the tower topples with it
     for (const c of this.chunks) {

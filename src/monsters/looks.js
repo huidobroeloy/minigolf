@@ -60,7 +60,10 @@ function sandstone() {
   c.width = c.height = 256;
   const g = c.getContext('2d');
   g.fillStyle = '#d6a95e'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${120 + Math.random() * 60},${80 + Math.random() * 40},30,${Math.random() * 0.25})`; g.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = `rgba(${120 + Math.random() * 60},${80 + Math.random() * 40},30,${Math.random() * 0.25})`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+  }
   g.strokeStyle = 'rgba(90,55,20,0.75)'; g.lineWidth = 2.2;
   for (let i = 0; i < 9; i++) {
     g.beginPath();
@@ -120,7 +123,18 @@ function flesh(key, base, vein) {
   return canvasTex(key, 128, (g, s) => {
     g.fillStyle = base; g.fillRect(0, 0, s, s);
     g.strokeStyle = vein; g.globalAlpha = 0.5; g.lineWidth = 2;
-    for (let i = 0; i < 18; i++) { g.beginPath(); let x = Math.random() * s, y = Math.random() * s; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (Math.random() - 0.5) * 40; y += (Math.random() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
+    for (let i = 0; i < 18; i++) {
+      g.beginPath();
+      let x = Math.random() * s,
+        y = Math.random() * s;
+      g.moveTo(x, y);
+      for (let k = 0; k < 4; k++) {
+        x += (Math.random() - 0.5) * 40;
+        y += (Math.random() - 0.5) * 40;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
     g.globalAlpha = 1;
   });
 }
@@ -149,7 +163,16 @@ export function kankrelatLook() {
   body.position.y = 0.38;
   g.add(body);
   // the bell: wide at the rim, bulging, rounded on top, leaning a little forward
-  const prof = [[0.0, 0.6], [0.17, 0.58], [0.31, 0.5], [0.41, 0.36], [0.46, 0.2], [0.47, 0.06], [0.45, -0.03], [0.38, -0.07]].map(([r, y]) => new THREE.Vector2(r, y));
+  const prof = [
+    [0.0, 0.6],
+    [0.17, 0.58],
+    [0.31, 0.5],
+    [0.41, 0.36],
+    [0.46, 0.2],
+    [0.47, 0.06],
+    [0.45, -0.03],
+    [0.38, -0.07],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
   const bell = add(body, new THREE.LatheGeometry(prof, 32), shell, [0, -0.06, -0.02], [0.12, 0, 0], [1, 1, 1.12]);
   bell.material.side = THREE.DoubleSide;
   add(body, new THREE.TorusGeometry(0.34, 0.045, 8, 28), std('#8f5a22', { roughness: 0.5 }), [0, -0.1, 0], [Math.PI / 2, 0, 0], [1, 1.12, 1]);
@@ -158,7 +181,12 @@ export function kankrelatLook() {
   // underside, fangs and the red orb gun
   add(body, new THREE.CylinderGeometry(0.3, 0.24, 0.1, 16), dark, [0, -0.13, 0]);
   for (const s of [-1, 1]) add(body, new THREE.ConeGeometry(0.035, 0.16, 6), std('#c8a060'), [s * 0.14, -0.16, 0.36], [Math.PI - 0.3, 0, s * 0.2]);
-  const gun = add(body, new THREE.SphereGeometry(0.11, 16, 12), new THREE.MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff2a1a', emissiveIntensity: 0.7, roughness: 0.15 }), [0, -0.12, 0.38]);
+  const gun = add(
+    body,
+    new THREE.SphereGeometry(0.11, 16, 12),
+    new THREE.MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff2a1a', emissiveIntensity: 0.7, roughness: 0.15 }),
+    [0, -0.12, 0.38],
+  );
   // hip frame and legs
   add(body, new THREE.CylinderGeometry(0.05, 0.05, 0.62, 8), joint, [0, -0.16, 0], [0, 0, Math.PI / 2]);
   const legs = [];
@@ -179,7 +207,13 @@ export function blokLook() {
   add(cube, new THREE.BoxGeometry(0.85, 0.85, 0.85, 2, 2, 2), cubeMat);
   // chipped edges: a few darker chunks on the corners
   const chip = std('#a87a3a', { roughness: 1, flatShading: true });
-  for (const [x, y, z] of [[0.4, 0.4, 0.3], [-0.38, 0.4, -0.35], [0.41, -0.38, -0.2], [-0.4, -0.4, 0.38]]) add(cube, new THREE.DodecahedronGeometry(0.07, 0), chip, [x, y, z]);
+  for (const [x, y, z] of [
+    [0.4, 0.4, 0.3],
+    [-0.38, 0.4, -0.35],
+    [0.41, -0.38, -0.2],
+    [-0.4, -0.4, 0.38],
+  ])
+    add(cube, new THREE.DodecahedronGeometry(0.07, 0), chip, [x, y, z]);
   const eyeWhite = std('#f4efe2', { roughness: 0.25 });
   for (const ry of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const face = new THREE.Group();
@@ -195,7 +229,13 @@ export function blokLook() {
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.2;
     const cx = Math.cos(a), cz = Math.sin(a);
-    legs.push(insectLeg(g, [cx * 0.16, 0.44, cz * 0.16], [cx * 0.58, 0.5, cz * 0.58], [cx * 0.74, 0.02, cz * 0.74], red, { r: 0.038, joint: redDark, tip: redDark }));
+    legs.push(
+      insectLeg(g, [cx * 0.16, 0.44, cz * 0.16], [cx * 0.58, 0.5, cz * 0.58], [cx * 0.74, 0.02, cz * 0.74], red, {
+        r: 0.038,
+        joint: redDark,
+        tip: redDark,
+      }),
+    );
   }
   return { g, cube, legs };
 }
@@ -205,7 +245,10 @@ export function blokLook() {
 export function hornetLook() {
   const g = new THREE.Group();
   const headMat = new THREE.MeshStandardMaterial({ map: marble('hornet', '#d8cf94', '#9da35a', '#efe9be'), roughness: 0.45 });
-  const green = std('#7d9a3c', { roughness: 0.5 }), band = std('#55692a', { roughness: 0.5 }), grey = std('#b1b1aa', { metalness: 0.4, roughness: 0.3 }), stud = std('#2a2a24', { metalness: 0.3 });
+  const green = std('#7d9a3c', { roughness: 0.5 }),
+    band = std('#55692a', { roughness: 0.5 }),
+    grey = std('#b1b1aa', { metalness: 0.4, roughness: 0.3 }),
+    stud = std('#2a2a24', { metalness: 0.3 });
   add(g, new THREE.SphereGeometry(0.34, 20, 16), headMat, [0, 0.02, 0.12], [0, 0, 0], [0.95, 0.88, 1.12]);
   add(g, new THREE.SphereGeometry(0.2, 14, 10), headMat, [0, -0.12, 0.3], [0, 0, 0], [0.8, 0.7, 1]); // snout
   decal(g, [0, 0.31, 0.36], 0.3, [-Math.PI / 2 + 0.85, 0, 0]);
@@ -221,7 +264,14 @@ export function hornetLook() {
     segs.push(s);
     if (i < 5) for (const sx of [-1, 1]) add(g, new THREE.SphereGeometry(0.03, 6, 5), stud, [sx * r * 0.95, p[1], p[2]]);
   }
-  const wingMat = new THREE.MeshStandardMaterial({ color: '#f6f6ee', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, roughness: 0.1 });
+  const wingMat = new THREE.MeshStandardMaterial({
+    color: '#f6f6ee',
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    roughness: 0.1,
+  });
   const wingShape = (len, wid) => {
     const sh = new THREE.Shape();
     sh.moveTo(0, -wid * 0.3); sh.quadraticCurveTo(len * 0.5, -wid * 0.8, len, 0); sh.quadraticCurveTo(len * 0.5, wid * 0.7, 0, wid * 0.3); sh.closePath();
@@ -245,7 +295,10 @@ export function hornetLook() {
 export function krabeLook(bodyY = 1.45) {
   const g = new THREE.Group();
   const shell = new THREE.MeshStandardMaterial({ map: lacquer('krabe', '#e0582a', '#a8331a'), roughness: 0.3, metalness: 0.05 });
-  const under = std('#c24a20', { roughness: 0.4 }), legMat = std('#6a2214', { roughness: 0.45 }), spot = std('#f39a48'), hip = std('#ef7a30', { roughness: 0.35 });
+  const under = std('#c24a20', { roughness: 0.4 }),
+    legMat = std('#6a2214', { roughness: 0.45 }),
+    spot = std('#f39a48'),
+    hip = std('#ef7a30', { roughness: 0.35 });
   const body = new THREE.Group();
   body.position.y = bodyY;
   g.add(body);
@@ -293,7 +346,16 @@ export function tarantulaLook() {
   }
   const legs = [];
   for (const [lx, lz] of [[1, 1], [-1, 1], [1, 0], [-1, 0], [1, -1], [-1, -1]]) {
-    legs.push(insectLeg(body, [lx * 0.15, -0.02, lz * 0.1], [lx * 0.82, 0.55, lz * 0.62], [lx * 1.05, -1.2, lz * 0.95], legMat, { r: 0.035, joint: dark, tip: tipMat, taper: 0.25 }));
+    legs.push(
+      insectLeg(
+        body,
+        [lx * 0.15, -0.02, lz * 0.1],
+        [lx * 0.82, 0.55, lz * 0.62],
+        [lx * 1.05, -1.2, lz * 0.95],
+        legMat,
+        { r: 0.035, joint: dark, tip: tipMat, taper: 0.25 },
+      ),
+    );
   }
   return { g, body, legs };
 }
@@ -309,8 +371,21 @@ export function creeperLook() {
   head.position.set(0, 1.55, 0.2);
   g.add(head);
   add(head, new THREE.IcosahedronGeometry(0.32, 2), skin, [0, 0, 0], [0, 0, 0], [1.05, 0.85, 1.25]);
-  for (const [x, y, z, r] of [[0.18, 0.14, 0.1, 0.14], [-0.17, 0.16, 0.05, 0.13], [0, 0.2, -0.15, 0.15], [0.2, -0.05, -0.12, 0.12]]) add(head, new THREE.IcosahedronGeometry(r, 1), skin, [x, y, z]);
-  add(head, new THREE.SphereGeometry(0.2, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), std('#3a1610', { roughness: 0.8 }), [0, -0.08, 0.36], [Math.PI / 2 + 0.2, 0, 0], [1.15, 0.5, 0.75]); // mouth
+  for (const [x, y, z, r] of [
+    [0.18, 0.14, 0.1, 0.14],
+    [-0.17, 0.16, 0.05, 0.13],
+    [0, 0.2, -0.15, 0.15],
+    [0.2, -0.05, -0.12, 0.12],
+  ])
+    add(head, new THREE.IcosahedronGeometry(r, 1), skin, [x, y, z]);
+  add(
+    head,
+    new THREE.SphereGeometry(0.2, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    std('#3a1610', { roughness: 0.8 }),
+    [0, -0.08, 0.36],
+    [Math.PI / 2 + 0.2, 0, 0],
+    [1.15, 0.5, 0.75],
+  ); // mouth
   for (const s of [-1, 1]) add(head, new THREE.ConeGeometry(0.025, 0.09, 5), std('#efe6cc'), [s * 0.1, -0.02, 0.44], [Math.PI, 0, 0]); // teeth
   decal(head, [0, 0.29, 0.1], 0.24, [-Math.PI / 2 + 0.35, 0, 0]);
   const legs = [];
@@ -352,13 +427,31 @@ export function mantaLook() {
   stripe.moveTo(0, 1.0); stripe.lineTo(0.5, 0.15); stripe.lineTo(0.12, -0.55); stripe.lineTo(-0.12, -0.55); stripe.lineTo(-0.5, 0.15); stripe.closePath();
   const sg = new THREE.ShapeGeometry(stripe);
   sg.rotateX(Math.PI / 2); // same orientation as the wings: nose forward (+z)
-  add(g, sg, new THREE.MeshStandardMaterial({ color: '#f4f5fb', roughness: 0.3, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }), [0, 0.07, 0]);
+  add(
+    g,
+    sg,
+    new THREE.MeshStandardMaterial({
+      color: '#f4f5fb',
+      roughness: 0.3,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    }),
+    [0, 0.07, 0],
+  );
   decal(g, [0, 0.08, 0.1], 0.5, [-Math.PI / 2, 0, 0]);
   for (const s of [-1, 1]) add(g, new THREE.ConeGeometry(0.035, 0.28, 6), top, [s * 0.1, 0, 1.12], [Math.PI / 2, 0, s * -0.15]);
   const tail = new THREE.Group();
   tail.position.set(0, 0, -0.6);
   g.add(tail);
-  for (let i = 0; i < 8; i++) add(tail, new THREE.CylinderGeometry(0.022 - i * 0.002, 0.026 - i * 0.002, 0.3, 6), i % 3 === 1 ? pale : top, [0, 0, -0.15 - i * 0.29], [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 8; i++)
+    add(
+      tail,
+      new THREE.CylinderGeometry(0.022 - i * 0.002, 0.026 - i * 0.002, 0.3, 6),
+      i % 3 === 1 ? pale : top,
+      [0, 0, -0.15 - i * 0.29],
+      [Math.PI / 2, 0, 0],
+    );
   return { g, body, tail };
 }
 
@@ -368,12 +461,26 @@ export function scyphozoaLook() {
   const g = new THREE.Group();
   const bell = add(g, new THREE.SphereGeometry(0.85, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.55),
     new THREE.MeshPhysicalMaterial({ color: '#a9e8ee', transparent: true, opacity: 0.42, roughness: 0.08, transmission: 0.3, depthWrite: false, side: THREE.DoubleSide }), [0, 0.12, 0], [0, 0, 0], [1, 0.85, 1]);
-  const brainMat = new THREE.MeshStandardMaterial({ map: flesh('scyBrain', '#ea8cbe', '#b04a86'), emissive: '#ff6fbf', emissiveIntensity: 0.3, roughness: 0.5 });
+  const brainMat = new THREE.MeshStandardMaterial({
+    map: flesh('scyBrain', '#ea8cbe', '#b04a86'),
+    emissive: '#ff6fbf',
+    emissiveIntensity: 0.3,
+    roughness: 0.5,
+  });
   add(g, new THREE.IcosahedronGeometry(0.42, 3), brainMat, [0, 0.32, 0], [0, 0, 0], [1, 0.55, 1]);
   add(g, new THREE.TorusGeometry(0.66, 0.05, 8, 32), std('#6fd0a8', { metalness: 0.4, roughness: 0.3 }), [0, 0.06, 0], [Math.PI / 2, 0, 0]);
-  add(g, new THREE.ConeGeometry(0.3, 1.5, 20), std('#a02c8e', { emissive: '#ff2fb0', emissiveIntensity: 0.3, roughness: 0.35 }), [0, -0.75, 0], [Math.PI, 0, 0]);
+  add(
+    g,
+    new THREE.ConeGeometry(0.3, 1.5, 20),
+    std('#a02c8e', { emissive: '#ff2fb0', emissiveIntensity: 0.3, roughness: 0.35 }),
+    [0, -0.75, 0],
+    [Math.PI, 0, 0],
+  );
   const frame = std('#4fc89a', { metalness: 0.4, roughness: 0.3 });
-  for (const s of [-1, 1]) { rod(g, [s * 0.4, 0.04, 0], [s * 0.14, -0.95, 0], 0.035, 0.02, frame); rod(g, [0, 0.04, s * 0.4], [0, -0.7, s * 0.12], 0.03, 0.02, frame); }
+  for (const s of [-1, 1]) {
+    rod(g, [s * 0.4, 0.04, 0], [s * 0.14, -0.95, 0], 0.035, 0.02, frame);
+    rod(g, [0, 0.04, s * 0.4], [0, -0.7, s * 0.12], 0.03, 0.02, frame);
+  }
   add(g, new THREE.CylinderGeometry(0.16, 0.16, 0.03, 20), frame, [0, -0.28, 0.2], [Math.PI / 2, 0, 0]);
   decal(g, [0, -0.28, 0.22], 0.26);
   const tentMat = new THREE.MeshStandardMaterial({ color: '#86e8e4', emissive: '#3fc6d6', emissiveIntensity: 0.4, roughness: 0.25 });
@@ -436,7 +543,15 @@ export function megatankLook(r = 0.85) {
   const eyeDisc = new THREE.Group();
   eyeDisc.position.z = r * 0.55;
   inside.add(eyeDisc);
-  const glow = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const glow = (c, op) =>
+    new THREE.MeshBasicMaterial({
+      color: c,
+      transparent: true,
+      opacity: op,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
   add(eyeDisc, new THREE.CircleGeometry(0.34, 32), glow('#ffb35a', 0.85));
   add(eyeDisc, new THREE.RingGeometry(0.16, 0.22, 32), glow('#fff2c8', 0.9), [0, 0, 0.01]);
   add(eyeDisc, new THREE.CircleGeometry(0.09, 20), glow('#ffffff', 1), [0, 0, 0.02]);
@@ -451,7 +566,14 @@ export function sharkLook() {
   const hull = std('#5d7fa6', { metalness: 0.4, roughness: 0.35 }), belly = std('#dfe8f2', { roughness: 0.4 });
   const body = add(g, new THREE.SphereGeometry(0.34, 20, 14), hull, [0, 0, 0], [0, 0, 0], [0.75, 0.7, 1.9]);
   add(g, new THREE.SphereGeometry(0.3, 18, 10, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), belly, [0, 0.02, 0.02], [0, 0, 0], [0.78, 0.72, 1.85]);
-  const fin = (w, h) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(-w, 0); s.quadraticCurveTo(-w * 0.2, h * 0.4, w * 0.25, h); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }); };
+  const fin = (w, h) => {
+    const s = new THREE.Shape();
+    s.moveTo(0, 0);
+    s.lineTo(-w, 0);
+    s.quadraticCurveTo(-w * 0.2, h * 0.4, w * 0.25, h);
+    s.closePath();
+    return new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false });
+  };
   // dorsal fin
   add(g, fin(0.35, 0.32), hull, [-0.015, 0.2, 0.05], [0, -Math.PI / 2, 0]);
   // side fins
@@ -464,7 +586,13 @@ export function sharkLook() {
   tg.moveTo(0, 0); tg.lineTo(-0.32, 0.3); tg.lineTo(-0.2, 0); tg.lineTo(-0.32, -0.26); tg.closePath();
   const tfin = add(tail, new THREE.ExtrudeGeometry(tg, { depth: 0.03, bevelEnabled: false }), hull, [-0.015, 0, 0.05], [0, Math.PI / 2, 0]);
   // red gill slits and the eye on the snout
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add(g, new THREE.BoxGeometry(0.01, 0.12, 0.02), std('#ff2a2a', { emissive: '#ff2a2a', emissiveIntensity: 0.6 }), [s * 0.245, 0.02, 0.28 - i * 0.07]);
+  for (const s of [-1, 1])
+    for (let i = 0; i < 3; i++)
+      add(g, new THREE.BoxGeometry(0.01, 0.12, 0.02), std('#ff2a2a', { emissive: '#ff2a2a', emissiveIntensity: 0.6 }), [
+        s * 0.245,
+        0.02,
+        0.28 - i * 0.07,
+      ]);
   const eyeM = decal(g, [0, 0.12, 0.5], 0.22, [-0.5, 0, 0]);
   return { g, body, tail, tfin, eye: eyeM };
 }
@@ -536,7 +664,18 @@ export function ninjaLook() {
   sword.position.set(0.08, -0.34, 0.14);
   armR.add(sword);
   add(sword, new THREE.BoxGeometry(0.03, 0.04, 0.12), trim, [0, 0, 0]);
-  add(sword, new THREE.BoxGeometry(0.035, 0.012, 0.75), new THREE.MeshStandardMaterial({ color: '#e8ecf4', emissive: '#ff2a3a', emissiveIntensity: 0.35, metalness: 0.8, roughness: 0.2 }), [0, 0, 0.42]);
+  add(
+    sword,
+    new THREE.BoxGeometry(0.035, 0.012, 0.75),
+    new THREE.MeshStandardMaterial({
+      color: '#e8ecf4',
+      emissive: '#ff2a3a',
+      emissiveIntensity: 0.35,
+      metalness: 0.8,
+      roughness: 0.2,
+    }),
+    [0, 0, 0.42],
+  );
   return { g, body, head, legs, armL, armR, sword };
 }
 
@@ -565,9 +704,31 @@ export function kalamarLook() {
 // ---------- Guardian: XANA's see-through orange prison sphere (Ice and Mountain, eps 7 and 10) ----------
 export function guardianLook(r = 0.8) {
   const g = new THREE.Group();
-  const shell = add(g, new THREE.SphereGeometry(r, 28, 18), new THREE.MeshPhysicalMaterial({ color: '#ffa04a', emissive: '#ff7a1a', emissiveIntensity: 0.25, transparent: true, opacity: 0.38, roughness: 0.08, transmission: 0.35, depthWrite: false }), [0, r, 0]);
+  const shell = add(
+    g,
+    new THREE.SphereGeometry(r, 28, 18),
+    new THREE.MeshPhysicalMaterial({
+      color: '#ffa04a',
+      emissive: '#ff7a1a',
+      emissiveIntensity: 0.25,
+      transparent: true,
+      opacity: 0.38,
+      roughness: 0.08,
+      transmission: 0.35,
+      depthWrite: false,
+    }),
+    [0, r, 0],
+  );
   shell.castShadow = false;
-  const rings = [0, 1, 2].map((i) => add(g, new THREE.TorusGeometry(r * 1.06, 0.02, 6, 48), new THREE.MeshBasicMaterial({ color: '#ffd08a' }), [0, r, 0], [Math.PI / 2 + i * 0.7, i * 0.9, 0]));
+  const rings = [0, 1, 2].map((i) =>
+    add(
+      g,
+      new THREE.TorusGeometry(r * 1.06, 0.02, 6, 48),
+      new THREE.MeshBasicMaterial({ color: '#ffd08a' }),
+      [0, r, 0],
+      [Math.PI / 2 + i * 0.7, i * 0.9, 0],
+    ),
+  );
   return { g, shell, rings };
 }
 
@@ -584,7 +745,10 @@ export function marabountaLook(maxR, count = 140) {
     const r = maxR * Math.sqrt((i + 0.5) / count), a = i * 2.39996;
     spots.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, r, tilt: (i % 7) * 0.13 - 0.4, s: 0.7 + (i % 5) * 0.12 });
   }
-  const veins = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: '#0d120b', transparent: true, opacity: 0.85, depthWrite: false }));
+  const veins = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 40),
+    new THREE.MeshBasicMaterial({ color: '#0d120b', transparent: true, opacity: 0.85, depthWrite: false }),
+  );
   veins.rotation.x = -Math.PI / 2;
   veins.position.y = 0.015;
   const g = new THREE.Group();

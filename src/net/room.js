@@ -241,7 +241,10 @@ export class HostRoom {
       case 'playoffShot':
         if (!p || !this.playoff || !this.playoff.shooters.includes(id) || id in this.playoff.results) return;
         this.playoff.results[id] = Math.max(0, Number(msg.dist) || 0);
-        this.broadcast({ t: 'feed', text: `${p.name}: ${this.playoff.results[id] === 0 ? 'IN THE HOLE!' : this.playoff.results[id].toFixed(2) + ' from the pin'}` });
+        this.broadcast({
+          t: 'feed',
+          text: `${p.name}: ${this.playoff.results[id] === 0 ? 'IN THE HOLE!' : this.playoff.results[id].toFixed(2) + ' from the pin'}`,
+        });
         if (this.playoff.shooters.every((s) => s in this.playoff.results)) this.resolvePlayoff();
         return;
       case 'holed':
@@ -313,14 +316,30 @@ export class HostRoom {
           const clear = msg.pu === 'blackhole' ? 3.2 : 1.2;
           const near = (q) => q && Math.hypot(q[0] - x, q[2] - z) < clear;
           const blocked = near(tee) || [...this.players.values()].some((q) => !q.holed && near(q.pos));
-          if (blocked) { this.sendTo(id, { t: 'refund', pu: msg.pu, special: !!msg.special, reason: 'Too close to a ball or the tee — place it somewhere else' }); return; }
+          if (blocked) {
+            this.sendTo(id, {
+              t: 'refund',
+              pu: msg.pu,
+              special: !!msg.special,
+              reason: 'Too close to a ball or the tee — place it somewhere else',
+            });
+            return;
+          }
         }
         this.stat(id, 'used');
         // a character's special is once per course: the room remembers which course it was used on
         if (msg.special && !this.playoff) p.specialUsed = HOLES[this.plan[this.holeNo]]?.sector ?? null;
         if (msg.pu === 'switch') {
           const tgt = this.players.get(msg.target);
-          if (!tgt || tgt.holed || p.holed || !tgt.pos || !p.pos) { this.sendTo(id, { t: 'refund', pu: msg.pu, special: !!msg.special, reason: 'Switch failed: target unavailable' }); return; }
+          if (!tgt || tgt.holed || p.holed || !tgt.pos || !p.pos) {
+            this.sendTo(id, {
+              t: 'refund',
+              pu: msg.pu,
+              special: !!msg.special,
+              reason: 'Switch failed: target unavailable',
+            });
+            return;
+          }
           fx.params = { a: p.pos, b: tgt.pos };
         }
         this.broadcast(fx);
@@ -386,7 +405,14 @@ export class HostRoom {
     this.broadcastLobby();
     if (id !== 'host' && id !== 'solo') this.streamTracks(id);
     if (this.phase === 'hole') this.sendTo(id, this.holeMessage());
-    if (this.phase === 'between') this.sendTo(id, { t: 'holeEnd', results: this.lastResults, players: this.playerList(), holeNo: this.holeNo, plan: this.plan });
+    if (this.phase === 'between')
+      this.sendTo(id, {
+        t: 'holeEnd',
+        results: this.lastResults,
+        players: this.playerList(),
+        holeNo: this.holeNo,
+        plan: this.plan,
+      });
   }
 
   /** A player came back (reload, flaky Wi-Fi): same record, same scores, new connection id. */
@@ -447,7 +473,16 @@ export class HostRoom {
     this.mirror = null;
     this.plan = this.buildPlan();
     this.holeNo = -1;
-    for (const p of this.players.values()) { p.scores = this.plan.map(() => null); p.out = false; p.outAt = null; p.specialUsed = null; p.rewindUsed = null; p.lp = 100; p.draft = null; p.falls = []; }
+    for (const p of this.players.values()) {
+      p.scores = this.plan.map(() => null);
+      p.out = false;
+      p.outAt = null;
+      p.specialUsed = null;
+      p.rewindUsed = null;
+      p.lp = 100;
+      p.draft = null;
+      p.falls = [];
+    }
     // drop players who left in a previous match
     for (const [id, p] of this.players) if (!p.connected) this.players.delete(id);
     this.endEarly = false;
@@ -618,7 +653,9 @@ export class HostRoom {
     // the swarm goes after the leader (best total among players still playing)
     let pos = null;
     if (kind === 'swarm') {
-      const live = this.playing().filter((q) => !q.holed && q.pos).sort((a, b) => a.scores.reduce((s, v) => s + (v ?? 0), 0) - b.scores.reduce((s, v) => s + (v ?? 0), 0));
+      const live = this.playing()
+        .filter((q) => !q.holed && q.pos)
+        .sort((a, b) => a.scores.reduce((s, v) => s + (v ?? 0), 0) - b.scores.reduce((s, v) => s + (v ?? 0), 0));
       pos = live[0]?.pos ? [live[0].pos[0], live[0].pos[1] - 0.18, live[0].pos[2]] : null;
       if (!pos) kind = 'rage';
     }
@@ -732,7 +769,11 @@ export class HostRoom {
 
   tick() {
     if (this.phase === 'hole' && this.playoff) {
-      if (this.elapsed() >= this.duration || this.activePlayers().every((q) => !this.playoff.shooters.includes(q.id) || q.id in this.playoff.results)) this.resolvePlayoff();
+      if (
+        this.elapsed() >= this.duration ||
+        this.activePlayers().every((q) => !this.playoff.shooters.includes(q.id) || q.id in this.playoff.results)
+      )
+        this.resolvePlayoff();
       return;
     }
     if (this.phase === 'hole') {

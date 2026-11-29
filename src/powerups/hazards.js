@@ -53,7 +53,10 @@ function courseArrow(course, dir, color = '#9fe8ff') {
     new THREE.Vector2(-0.6, 0), new THREE.Vector2(0.6, 0), new THREE.Vector2(0.6, L - 2.4),
     new THREE.Vector2(1.6, L - 2.4), new THREE.Vector2(0, L), new THREE.Vector2(-1.6, L - 2.4), new THREE.Vector2(-0.6, L - 2.4),
   ]);
-  const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(
+    new THREE.ShapeGeometry(shape),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }),
+  );
   m.rotation.x = -Math.PI / 2; // shape +y → world -z
   const holder = new THREE.Group();
   holder.add(m);
@@ -130,7 +133,11 @@ class Wind extends Hazard {
     this.arrow.children[0].material.opacity = 0.32 * Math.min(1, lt * 2, (this.dur - lt) * 2) * (0.75 + 0.25 * Math.sin(t * 6));
     const c = this.ctx.course;
     for (let i = 0; i < 8; i++) {
-      const p = [c.center.x + (Math.random() - 0.5) * c.size.x * 1.4, c.bounds.min.y + 0.2 + Math.random() * 2.5, c.center.z + (Math.random() - 0.5) * c.size.z * 1.4];
+      const p = [
+        c.center.x + (Math.random() - 0.5) * c.size.x * 1.4,
+        c.bounds.min.y + 0.2 + Math.random() * 2.5,
+        c.center.z + (Math.random() - 0.5) * c.size.z * 1.4,
+      ];
       this.ctx.particles.spawn({ pos: p, vel: [this.dir.x * 16, 0, this.dir.y * 16], color: '#ffffff', size: 0.14, life: 0.7 });
     }
   }
@@ -240,7 +247,13 @@ class Volcano extends Hazard {
           THREE.MathUtils.lerp(this.pos.y + 1.6, pl.y, f) + Math.sin(f * Math.PI) * 4,
           THREE.MathUtils.lerp(this.pos.z, pl.z, f)
         );
-        this.ctx.particles.spawn({ pos: [pl.blob.position.x, pl.blob.position.y, pl.blob.position.z], vel: [0, 0.5, 0], color: '#ffb000', size: 0.3, life: 0.35 });
+        this.ctx.particles.spawn({
+          pos: [pl.blob.position.x, pl.blob.position.y, pl.blob.position.z],
+          vel: [0, 0.5, 0],
+          color: '#ffb000',
+          size: 0.3,
+          life: 0.35,
+        });
       } else {
         if (pl.blob) { this.group.remove(pl.blob); pl.blob = null; }
         if (!pl.mesh) {
@@ -379,7 +392,11 @@ class Montapollos extends Hazard {
       out.z += (dz / (d || 1)) * 140 + this.vel.z * 6;
       out.y += 26;
       out.wake = true;
-      if (!this._hitSound || t - this._hitSound > 0.5) { sfx.play('cluck'); this._hitSound = t; if (ball === this.ctx.course.localBall) this.ctx.onStat?.('chicken'); }
+      if (!this._hitSound || t - this._hitSound > 0.5) {
+        sfx.play('cluck');
+        this._hitSound = t;
+        if (ball === this.ctx.course.localBall) this.ctx.onStat?.('chicken');
+      }
     }
   }
   frame(t) {
@@ -395,7 +412,14 @@ class Montapollos extends Hazard {
     this.model.scale.setScalar(1.3 * Math.max(0.01, s));
     if (t > this.nextCluck) { sfx.play('cluck'); this.nextCluck = t + 1.5 + Math.random() * 2; }
     if (Math.random() < 0.3) {
-      this.ctx.particles.spawn({ pos: [this.pos.x, this.pos.y + 1.2, this.pos.z], vel: [(Math.random() - 0.5) * 3, 2, (Math.random() - 0.5) * 3], color: '#ffffff', size: 0.18, life: 1.2, gravity: 2 });
+      this.ctx.particles.spawn({
+        pos: [this.pos.x, this.pos.y + 1.2, this.pos.z],
+        vel: [(Math.random() - 0.5) * 3, 2, (Math.random() - 0.5) * 3],
+        color: '#ffffff',
+        size: 0.18,
+        life: 1.2,
+        gravity: 2,
+      });
     }
   }
 }
@@ -456,7 +480,16 @@ class EnergyField extends Hazard {
     this.done1 = false;
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 8, 48), new THREE.MeshBasicMaterial({ color: '#ff8ccc', transparent: true, opacity: 0.9 }));
     this.ring.rotation.x = Math.PI / 2;
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb3dc', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
+    this.dome = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        color: '#ffb3dc',
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
     if (this.center) { this.ring.position.copy(this.center); this.dome.position.copy(this.center); this.group.add(this.ring, this.dome); }
     sfx.play('whoosh');
   }
@@ -493,4 +526,14 @@ class TowerActivation extends Hazard {
   frame() {}
 }
 
-export const HAZARDS = { wind: Wind, tornado: Tornado, volcano: Volcano, icerink: IceRink, tsunami: Tsunami, montapollos: Montapollos, arrow: LaserArrow, energyfield: EnergyField, tower: TowerActivation };
+export const HAZARDS = {
+  wind: Wind,
+  tornado: Tornado,
+  volcano: Volcano,
+  icerink: IceRink,
+  tsunami: Tsunami,
+  montapollos: Montapollos,
+  arrow: LaserArrow,
+  energyfield: EnergyField,
+  tower: TowerActivation,
+};

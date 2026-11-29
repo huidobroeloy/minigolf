@@ -118,7 +118,11 @@ export const TEX = {
       g.lineWidth = rng.range(1, 3);
       g.beginPath();
       const cx = rng.range(0, s), cy = rng.range(0, s), r = rng.range(10, 34);
-      for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.4) g.lineTo(cx + Math.cos(a) * r * (0.8 + 0.3 * Math.sin(a * 3)), cy + Math.sin(a) * r * (0.8 + 0.3 * Math.cos(a * 2)));
+      for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.4)
+        g.lineTo(
+          cx + Math.cos(a) * r * (0.8 + 0.3 * Math.sin(a * 3)),
+          cy + Math.sin(a) * r * (0.8 + 0.3 * Math.cos(a * 2)),
+        );
       g.stroke();
     }
     g.strokeStyle = 'rgba(111,231,255,0.5)'; g.lineWidth = 2;
@@ -331,7 +335,11 @@ export function themeMaterials(themeKey) {
     : new THREE.MeshStandardMaterial({ map: floorMap, roughness: 0.9, metalness: 0 });
   if (themeKey === 'fortune') { floor.emissive = new THREE.Color('#ffffff'); floor.emissiveMap = floorMap; floor.emissiveIntensity = 0.55; }
   if (themeKey === 'sector5') { floor.roughness = 0.4; }
-  if (themeKey === 'volcano' || themeKey === 'network') { floor.emissive = new THREE.Color('#ffffff'); floor.emissiveMap = floorMap; floor.emissiveIntensity = themeKey === 'volcano' ? 0.5 : 0.6; }
+  if (themeKey === 'volcano' || themeKey === 'network') {
+    floor.emissive = new THREE.Color('#ffffff');
+    floor.emissiveMap = floorMap;
+    floor.emissiveIntensity = themeKey === 'volcano' ? 0.5 : 0.6;
+  }
   if (themeKey === 'sea') { floor.roughness = 0.5; }
 
   const side = new THREE.MeshStandardMaterial({ color: th.sideColor, roughness: 0.9 });
@@ -359,7 +367,18 @@ export function themeMaterials(themeKey) {
 export function surfaceMaterial(mat) {
   const key = 'surf:' + mat;
   if (matCache.has(key)) return matCache.get(key);
-  const byMat = { sand: 'desert', grass: 'forest', ice: 'ice', rock: 'mountain', s5: 'sector5', neon: 'fortune', glass: 'fortune', basalt: 'volcano', seabed: 'sea', netgrid: 'network' };
+  const byMat = {
+    sand: 'desert',
+    grass: 'forest',
+    ice: 'ice',
+    rock: 'mountain',
+    s5: 'sector5',
+    neon: 'fortune',
+    glass: 'fortune',
+    basalt: 'volcano',
+    seabed: 'sea',
+    netgrid: 'network',
+  };
   let m;
   if (byMat[mat]) m = themeMaterials(byMat[mat]).floor;
   else if (mat === 'wood') {
@@ -370,7 +389,10 @@ export function surfaceMaterial(mat) {
     c.width = c.height = 128;
     const g = c.getContext('2d');
     g.fillStyle = '#0f6b3a'; g.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,40,20' : '60,160,90'},${Math.random() * 0.25})`; g.fillRect(Math.random() * 128, Math.random() * 128, 1.5, 1.5); }
+    for (let i = 0; i < 2500; i++) {
+      g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,40,20' : '60,160,90'},${Math.random() * 0.25})`;
+      g.fillRect(Math.random() * 128, Math.random() * 128, 1.5, 1.5);
+    }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(0.4, 0.4);

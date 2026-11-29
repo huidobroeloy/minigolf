@@ -11,6 +11,44 @@ import { stats, ACHIEVEMENTS, TRAILS } from '../game/stats.js';
 import { season, FINISH_POINTS } from '../game/season.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Lobby settings: [value, label] for each <select>
+const TIME_LIMITS = [[0.75, 'Short (×0.75)'], [1, 'Normal'], [1.5, 'Relaxed (×1.5)'], [2, 'Chill (×2)']];
+const PU_AMOUNTS = [['off', 'Off'], ['few', 'Few'], ['normal', 'Normal'], ['chaos', 'Chaos 🌪️']];
+const PU_SETS = [['all', 'All power-ups'], ['lyoko', 'Lyoko only 🗼']];
+const PU_MODES = [['pickups', 'Pickups'], ['draft', 'Draft · pick 1 of 3 each course'], ['mirror', 'Mirror match · same item for all']];
+const MODES = [
+  ['ffa', 'Everyone for themselves'],
+  ['teams', 'Teams · Lyoko vs XANA'],
+  ['relay', 'Team relay · one ball per team'],
+  ['elim', 'Elimination (3+ players)'],
+  ['hunter', 'XANA hunter (3+ players)'],
+];
+
+/** A lobby <select> of [value, label] options with `current` selected; only the host can change it. */
+const selectBox = (id, options, current, enabled) =>
+  `<select id="${id}" ${enabled ? '' : 'disabled'}>${options
+    .map(([v, n]) => `<option value="${v}" ${current === v ? 'selected' : ''}>${esc(n)}</option>`)
+    .join('')}</select>`;
+
+/** The scoreboard's player cell: ball, side, name, ran-out-of-time and eliminated tags. */
+function scorePlayerCell(p, r) {
+  const side = p.team === 'xana' ? '👁️ ' : p.team === 'lyoko' ? '🛡️ ' : '';
+  const left = r?.left != null ? `<span class="left">${r.left}u left</span>` : '';
+  return `<i style="background:${p.color}"></i>${side}${esc(p.name)}`
+    + `${r?.timeout ? ` ⏰${left}` : ''}${p.out ? ' <span class="out-tag">OUT</span>' : ''}`;
+}
+
+/** One player's row in the lobby: ball, name, character, side (team modes), relay, host and you tags. */
+function lobbyPlayer(p, mode, myId) {
+  const ch = characterByColor(p.color);
+  const teamMode = mode === 'teams' || mode === 'relay';
+  const side = ch?.id === 'xana' || p.team === 'xana' ? ' 👁️' : p.team === 'lyoko' ? ' 🛡️' : ' ❔';
+  return `<div class="pl"><i class="ball" style="background:${ch ? characterCss(ch) : p.color}"></i>${esc(p.name)} `
+    + `<span class="as">as ${esc(ch?.name || '')}</span>${teamMode ? side : ''}`
+    + `${p.relay ? ' <span class="as" title="Connected through the relay">📡</span>' : ''}`
+    + `${p.host ? ' <b>HOST</b>' : ''}${p.id === myId ? ' <em>(you)</em>' : ''}</div>`;
+}
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const fmtTime = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -359,22 +397,22 @@ export class UI {
         </div>
         <div class="cs-host"></div>
         <div class="players-list">
-          ${lobby.players.map((p) => { const ch = characterByColor(p.color); const tm = st.mode === 'teams' || st.mode === 'relay' ? (ch?.id === 'xana' || p.team === 'xana' ? ' 👁️' : p.team === 'lyoko' ? ' 🛡️' : ' ❔') : ''; return `<div class="pl"><i class="ball" style="background:${ch ? characterCss(ch) : p.color}"></i>${esc(p.name)} <span class="as">as ${esc(ch?.name || '')}</span>${tm}${p.relay ? ' <span class="as" title="Connected through the relay">📡</span>' : ''}${p.host ? ' <b>HOST</b>' : ''}${p.id === myId ? ' <em>(you)</em>' : ''}</div>`; }).join('')}
+          ${lobby.players.map((p) => lobbyPlayer(p, st.mode, myId)).join('')}
           <div class="small">${lobby.players.length}/8 players</div>
         </div>
         <div class="settings ${isHost ? '' : 'readonly'}">
           <label>Format</label>
-          <select id="course" ${isHost ? '' : 'disabled'}>${courseOpts.map(([v, n]) => `<option value="${v}" ${st.course === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+          ${selectBox('course', courseOpts, st.course, isHost)}
           <label>Time limit</label>
-          <select id="timeMul" ${isHost ? '' : 'disabled'}>${[[0.75, 'Short (×0.75)'], [1, 'Normal'], [1.5, 'Relaxed (×1.5)'], [2, 'Chill (×2)']].map(([v, n]) => `<option value="${v}" ${Number(st.timeMul) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          ${selectBox('timeMul', TIME_LIMITS, Number(st.timeMul), isHost)}
           <label>Power-ups</label>
-          <select id="puLevel" ${isHost ? '' : 'disabled'}>${[['off', 'Off'], ['few', 'Few'], ['normal', 'Normal'], ['chaos', 'Chaos 🌪️']].map(([v, n]) => `<option value="${v}" ${(st.puLevel || 'normal') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          ${selectBox('puLevel', PU_AMOUNTS, st.puLevel || 'normal', isHost)}
           <label>Power-up set</label>
-          <select id="puSet" ${isHost ? '' : 'disabled'}>${[['all', 'All power-ups'], ['lyoko', 'Lyoko only 🗼']].map(([v, n]) => `<option value="${v}" ${(st.puSet || 'all') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          ${selectBox('puSet', PU_SETS, st.puSet || 'all', isHost)}
           <label>Power-up mode</label>
-          <select id="puMode" ${isHost ? '' : 'disabled'}>${[['pickups', 'Pickups'], ['draft', 'Draft · pick 1 of 3 each course'], ['mirror', 'Mirror match · same item for all']].map(([v, n]) => `<option value="${v}" ${(st.puMode || 'pickups') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          ${selectBox('puMode', PU_MODES, st.puMode || 'pickups', isHost)}
           <label>Mode</label>
-          <select id="mode" ${isHost ? '' : 'disabled'}>${[['ffa', 'Everyone for themselves'], ['teams', 'Teams · Lyoko vs XANA'], ['relay', 'Team relay · one ball per team'], ['elim', 'Elimination (3+ players)'], ['hunter', 'XANA hunter (3+ players)']].map(([v, n]) => `<option value="${v}" ${(st.mode || 'ffa') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          ${selectBox('mode', MODES, st.mode || 'ffa', isHost)}
         </div>
         ${st.mode === 'teams' || st.mode === 'relay' ? `<div class="team-pick">
           <div class="lbl">YOUR SIDE</div>
@@ -904,7 +942,7 @@ export class UI {
             const r = resultMap.get(p.id);
             const rel = p.total - parSum;
             const subt = (g) => { const v = g.idx.map((i) => p.scores[i]).filter((x) => x !== null && x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) : '·'; };
-            return `<tr class="${p.id === myId ? 'me' : ''} ${p.out ? 'out' : ''}"><td>${rank + 1}</td><td><i style="background:${p.color}"></i>${p.team === 'xana' ? '👁️ ' : p.team === 'lyoko' ? '🛡️ ' : ''}${esc(p.name)}${r?.timeout ? ` ⏰${r.left != null ? `<span class="left">${r.left}u left</span>` : ''}` : ''}${p.out ? ' <span class="out-tag">OUT</span>' : ''}</td>
+            return `<tr class="${p.id === myId ? 'me' : ''} ${p.out ? 'out' : ''}"><td>${rank + 1}</td><td>${scorePlayerCell(p, r)}</td>
               ${groups.map((g) => g.idx.map((i) => cell(p.scores[i], i)).join('') + `<td class="sub">${subt(g)}</td>`).join('')}<td class="tot">${p.total}</td><td>${rel > 0 ? '+' + rel : rel}</td></tr>`;
           }).join('')}</tbody>
         </table></div>

@@ -28,7 +28,11 @@ export class Finale {
     this.physics = new Physics();
     this.fx = new Emitter(this.group, { max: 800 });
     this.build(winners);
-    const fake = { center: new THREE.Vector3(0, 0, 0), size: new THREE.Vector3(36, 4, 36), bounds: new THREE.Box3(new THREE.Vector3(-18, 0, -18), new THREE.Vector3(18, 4, 18)) };
+    const fake = {
+      center: new THREE.Vector3(0, 0, 0),
+      size: new THREE.Vector3(36, 4, 36),
+      bounds: new THREE.Box3(new THREE.Vector3(-18, 0, -18), new THREE.Vector3(18, 4, 18)),
+    };
     this.renderer.applyTheme('forest', fake);
     this.skip = () => this.finish();
     window.addEventListener('pointerdown', this.skip);
@@ -41,7 +45,11 @@ export class Finale {
     const g = this.group;
     // forest clearing with a path to the tower
     const grass = TEX.grass(); grass.repeat.set(4, 4);
-    const ground = new THREE.Mesh(new THREE.CylinderGeometry(20, 16, 2, 48), [new THREE.MeshStandardMaterial({ color: '#6b4a2a' }), new THREE.MeshStandardMaterial({ map: grass, roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: '#4a3220' })]);
+    const ground = new THREE.Mesh(new THREE.CylinderGeometry(20, 16, 2, 48), [
+      new THREE.MeshStandardMaterial({ color: '#6b4a2a' }),
+      new THREE.MeshStandardMaterial({ map: grass, roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: '#4a3220' }),
+    ]);
     ground.position.y = -1;
     ground.receiveShadow = true;
     g.add(ground);
@@ -76,7 +84,16 @@ export class Finale {
     g.add(this.aelita);
     // the winners' balls
     this.balls = winners.slice(0, 3).map((w, i) => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.35, 28, 20), new THREE.MeshPhysicalMaterial({ color: w.color, clearcoat: 1, roughness: 0.2, emissive: w.color, emissiveIntensity: 0.25 }));
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.35, 28, 20),
+        new THREE.MeshPhysicalMaterial({
+          color: w.color,
+          clearcoat: 1,
+          roughness: 0.2,
+          emissive: w.color,
+          emissiveIntensity: 0.25,
+        }),
+      );
       m.castShadow = true;
       applyCharacter(m.material, w.color);
       const label = makeLabel(w.name, w.color);
@@ -126,7 +143,15 @@ export class Finale {
         gd.dead = true;
         gd.mon.dispose();
         sfx.play('bumper');
-        for (let i = 0; i < 50; i++) this.fx.spawn({ pos: [gd.x, 0.5, gd.z], vel: [(Math.random() - 0.5) * 6, Math.random() * 5, (Math.random() - 0.5) * 6], color: Math.random() < 0.5 ? '#c9b27c' : '#ff6a2a', size: 0.25, life: 1, gravity: 6 });
+        for (let i = 0; i < 50; i++)
+          this.fx.spawn({
+            pos: [gd.x, 0.5, gd.z],
+            vel: [(Math.random() - 0.5) * 6, Math.random() * 5, (Math.random() - 0.5) * 6],
+            color: Math.random() < 0.5 ? '#c9b27c' : '#ff6a2a',
+            size: 0.25,
+            life: 1,
+            gravity: 6,
+          });
       }
     }
     // Aelita runs, then walks into the tower and fades

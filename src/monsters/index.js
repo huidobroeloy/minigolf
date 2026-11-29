@@ -5,7 +5,24 @@ import { sfx } from '../core/audio.js';
 import { makeKolossus } from '../fx/lyoko.js';
 import { RNG } from '../core/rng.js';
 import { Gun, MineLayer, canTarget, landHit, seededRng, damageFor } from './attacks.js';
-import { kankrelatLook, blokLook, hornetLook, krabeLook, tarantulaLook, creeperLook, mantaLook, scyphozoaLook, swayTentacle, megatankLook, sharkLook, kongreEelLook, ninjaLook, kalamarLook, guardianLook, marabountaLook } from './looks.js';
+import {
+  kankrelatLook,
+  blokLook,
+  hornetLook,
+  krabeLook,
+  tarantulaLook,
+  creeperLook,
+  mantaLook,
+  scyphozoaLook,
+  swayTentacle,
+  megatankLook,
+  sharkLook,
+  kongreEelLook,
+  ninjaLook,
+  kalamarLook,
+  guardianLook,
+  marabountaLook,
+} from './looks.js';
 import { patrol } from '../holes/helpers.js';
 
 // XANA's monsters, built from primitives. Each one follows a time-based path so every
@@ -95,7 +112,16 @@ class Kankrelat extends Monster {
     const L = kankrelatLook();
     super(spec, ctx, L.g, { yOff: 0.3, colliders: [[R.ColliderDesc.cuboid(0.4, 0.25, 0.5)]] });
     this.L = L;
-    this.guns.push(new Gun(this, { kind: 'laser', every: [6, 9], charge: 0.7, range: 6, knock: 110, muzzle: () => L.gun.getWorldPosition(new THREE.Vector3()) }));
+    this.guns.push(
+      new Gun(this, {
+        kind: 'laser',
+        every: [6, 9],
+        charge: 0.7,
+        range: 6,
+        knock: 110,
+        muzzle: () => L.gun.getWorldPosition(new THREE.Vector3()),
+      }),
+    );
   }
   frame(t) {
     super.frame(t);
@@ -155,12 +181,26 @@ class Megatank extends Monster {
     this.warn.rotation.x = -Math.PI / 2;
     this.warn.position.z = 0;
     this.warn.scale.y = 2; // warns both ways: the blade grows from the eye in both directions
-    const beamMat = new THREE.MeshBasicMaterial({ color: '#ffd0c0', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: '#ffd0c0',
+      transparent: true,
+      opacity: 0.9,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     // the Megatank's laser: a vertical half-disc of red light, a blade standing along the aim
     const blade = new THREE.CircleGeometry(1, 48, 0, Math.PI);
     blade.rotateY(-Math.PI / 2); // into the vertical plane that contains the aim (+z)
     this.beam = new THREE.Mesh(blade, beamMat);
-    const glowMat = new THREE.MeshBasicMaterial({ color: '#ff3b1f', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const glowMat = new THREE.MeshBasicMaterial({
+      color: '#ff3b1f',
+      transparent: true,
+      opacity: 0.45,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     this.glow = new THREE.Mesh(new THREE.RingGeometry(0.96, 1.0, 48, 1, 0, Math.PI).rotateY(-Math.PI / 2), glowMat);
     this.pivot.add(this.warn, this.beam, this.glow);
     this.pivot.visible = false;
@@ -320,7 +360,14 @@ class Krabe extends Monster {
     cols.push([R.ColliderDesc.cylinder(0.2, 0.85).setTranslation(0, bodyY - 0.5, 0), 0.5]);
     super(spec, ctx, L.g, { yOff: 0.5, colliders: cols });
     this.L = L;
-    const partner = (t) => this.ctx.course.monsters.some((o) => o !== this && o.spec.type === 'krabe' && !o.slashed && Math.hypot(o.at(t).x - this.at(t).x, o.at(t).z - this.at(t).z) < 7);
+    const partner = (t) =>
+      this.ctx.course.monsters.some(
+        (o) =>
+          o !== this &&
+          o.spec.type === 'krabe' &&
+          !o.slashed &&
+          Math.hypot(o.at(t).x - this.at(t).x, o.at(t).z - this.at(t).z) < 7,
+      );
     this.guns.push(new Gun(this, { every: [8, 12], range: 8, muzzle: () => this.L.body.localToWorld(new THREE.Vector3(0, -0.15, 0.7)), modes: [
       { w: 3, kind: 'laser', charge: 0.9, knock: 170 },
       { w: 2, kind: 'charged', charge: 1.3, knock: 340 },
@@ -339,12 +386,32 @@ class Krabe extends Monster {
 class Tarantula extends Monster {
   constructor(spec, ctx) {
     const L = tarantulaLook();
-    const cols = [[1, 1], [-1, 1], [1, 0], [-1, 0], [1, -1], [-1, -1]].map(([lx, lz]) => [R.ColliderDesc.cylinder(0.5, 0.07).setTranslation(lx * 1.05, 0, lz * 0.95), 0.6]);
+    const cols = [
+      [1, 1],
+      [-1, 1],
+      [1, 0],
+      [-1, 0],
+      [1, -1],
+      [-1, -1],
+    ].map(([lx, lz]) => [R.ColliderDesc.cylinder(0.5, 0.07).setTranslation(lx * 1.05, 0, lz * 0.95), 0.6]);
     cols.push([R.ColliderDesc.cuboid(0.4, 0.5, 0.45).setTranslation(0, 0.4, 0)]);
     super(spec, ctx, L.g, { yOff: 0.5, colliders: cols });
     this.L = L;
     this.rearT = -9;
-    this.guns.push(new Gun(this, { kind: 'rapid', every: [9, 13], charge: 1.25, range: 8, speed: 16, knock: 80, burst: 6, burstGap: 1 / 6, lead: 1, muzzle: () => this.L.body.localToWorld(new THREE.Vector3(0, 0.12, 0.5)) }));
+    this.guns.push(
+      new Gun(this, {
+        kind: 'rapid',
+        every: [9, 13],
+        charge: 1.25,
+        range: 8,
+        speed: 16,
+        knock: 80,
+        burst: 6,
+        burstGap: 1 / 6,
+        lead: 1,
+        muzzle: () => this.L.body.localToWorld(new THREE.Vector3(0, 0.12, 0.5)),
+      }),
+    );
   }
   onCharge(t) { this.rearT = t; }
   frame(t) {
@@ -393,7 +460,17 @@ class Creeper extends Monster {
     this.neck = neck;
     this.L = L;
     this.period = spec.period ?? 4;
-    this.guns.push(new Gun(this, { kind: 'laser', every: [5, 8], charge: 0.7, range: 7, knock: 180, ready: (t) => this.rise(t) > 0.95 && this.rise(t + 0.8) > 0.95, muzzle: () => this.L.head.localToWorld(new THREE.Vector3(0, -0.05, 0.45)) }));
+    this.guns.push(
+      new Gun(this, {
+        kind: 'laser',
+        every: [5, 8],
+        charge: 0.7,
+        range: 7,
+        knock: 180,
+        ready: (t) => this.rise(t) > 0.95 && this.rise(t + 0.8) > 0.95,
+        muzzle: () => this.L.head.localToWorld(new THREE.Vector3(0, -0.05, 0.45)),
+      }),
+    );
   }
   rise(t) {
     const u = ((((t / this.period) + (this.spec.phase ?? 0)) % 1) + 1) % 1;
@@ -659,7 +736,13 @@ class KolossusBoss extends Monster {
     this.body = kinematic(ctx.physics, { x: s.x, y: s.y, z: s.z });
     this.q.setFromAxisAngle(UP, ry);
     this.body.setRotation(this.q, true);
-    for (const side of [-1, 1]) collider(ctx.physics, this.body, R.ColliderDesc.cuboid(1.6 * sc, 0.8 * sc + 0.4, 2.1 * sc).setTranslation(3.4 * sc * side, 0.4, 0.5 * sc), 0.5);
+    for (const side of [-1, 1])
+      collider(
+        ctx.physics,
+        this.body,
+        R.ColliderDesc.cuboid(1.6 * sc, 0.8 * sc + 0.4, 2.1 * sc).setTranslation(3.4 * sc * side, 0.4, 0.5 * sc),
+        0.5,
+      );
     // the ankle: a glowing weak point you can hit
     const [axw, ayw, azw] = spec.ankle;
     this.ankle = { x: axw, y: ayw + 0.45, z: azw, r: 0.45 };
@@ -669,7 +752,10 @@ class KolossusBoss extends Monster {
     this.ankleMesh = new THREE.Mesh(new THREE.SphereGeometry(this.ankle.r, 20, 14), this.ankleMat);
     this.ankleMesh.position.set(this.ankle.x, this.ankle.y, this.ankle.z);
     ctx.group.add(this.ankleMesh);
-    this.ankleRing = new THREE.Mesh(new THREE.TorusGeometry(this.ankle.r + 0.15, 0.04, 6, 32), new THREE.MeshBasicMaterial({ color: '#ffd04a', transparent: true, opacity: 0.8 }));
+    this.ankleRing = new THREE.Mesh(
+      new THREE.TorusGeometry(this.ankle.r + 0.15, 0.04, 6, 32),
+      new THREE.MeshBasicMaterial({ color: '#ffd04a', transparent: true, opacity: 0.8 }),
+    );
     this.ankleRing.position.copy(this.ankleMesh.position);
     ctx.group.add(this.ankleRing);
     // the gate: a red energy wall with a solid collider
@@ -683,7 +769,14 @@ class KolossusBoss extends Monster {
     const gd = R.ColliderDesc.cuboid(gl / 2, 0.6, 0.15).setFriction(0).setRestitution(0.4).setCollisionGroups(ctx.physics.groupFor('obst'));
     const gc = ctx.physics.world.createCollider(gd, this.gateBody);
     ctx.physics.meta.set(gc.handle, { kind: 'obst', collider: gc, body: this.gateBody });
-    this.gateMat = new THREE.MeshBasicMaterial({ color: '#ff2a2a', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    this.gateMat = new THREE.MeshBasicMaterial({
+      color: '#ff2a2a',
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     this.gateMesh = new THREE.Mesh(new THREE.PlaneGeometry(gl, 1.2, 8, 3), this.gateMat);
     this.gateMesh.quaternion.copy(gq);
     this.gateMesh.position.set(gx, this.gateY + 0.6, gz);
@@ -707,7 +800,10 @@ class KolossusBoss extends Monster {
     this.bladeBody = kinematic(ctx.physics, { x: 0, y: -50, z: 0 });
     collider(ctx.physics, this.bladeBody, R.ColliderDesc.cuboid(BLADE_R, 1.1, 0.35), 0.9);
     this.bladeBody.setRotation(new THREE.Quaternion().setFromAxisAngle(UP, 0.6), true); // as the blade is drawn
-    this.bladeRing = new THREE.Mesh(new THREE.TorusGeometry(BLADE_R + 0.25, 0.05, 6, 32), new THREE.MeshBasicMaterial({ color: '#ffd04a', transparent: true, opacity: 0.85 }));
+    this.bladeRing = new THREE.Mesh(
+      new THREE.TorusGeometry(BLADE_R + 0.25, 0.05, 6, 32),
+      new THREE.MeshBasicMaterial({ color: '#ffd04a', transparent: true, opacity: 0.85 }),
+    );
     this.bladeRing.visible = false;
     ctx.group.add(this.bladeRing);
     this.eyeHitT = -99;
@@ -742,7 +838,13 @@ class KolossusBoss extends Monster {
     this.model.visible = !this.ctx.course.tactical; // don't block the aerial view
     // kneels while stunned, otherwise winds up for the next slam
     const n = Math.floor(t / this.every), u = (t - n * this.every) / this.every;
-    const k = st ? 1 : u > 1 - SLAM_TELL / this.every ? THREE.MathUtils.lerp(0.77, 0, (u - (1 - SLAM_TELL / this.every)) / (SLAM_TELL / this.every)) : u < 0.06 ? 1 : 0.77;
+    const k = st
+      ? 1
+      : u > 1 - SLAM_TELL / this.every
+        ? THREE.MathUtils.lerp(0.77, 0, (u - (1 - SLAM_TELL / this.every)) / (SLAM_TELL / this.every))
+        : u < 0.06
+          ? 1
+          : 0.77;
     this.model.userData.slam(k);
     this.model.userData.breathe(t);
     this.model.position.y = this.base.y - (st ? 1.2 : 0) + Math.sin(t * 0.8) * 0.08;
@@ -788,7 +890,12 @@ class KolossusBoss extends Monster {
     const st = this.stunned(t);
     // gate collider follows the drop (but never rises into a ball sitting under it)
     const ball = this.ctx.course.localBall;
-    const under = ball && Math.hypot(ball.pos.x - this.gate.x, ball.pos.z - this.gate.z) < this.gate.len / 2 + 0.4 && Math.abs((ball.pos.x - this.gate.x) * Math.cos(this.gate.ang) - (ball.pos.z - this.gate.z) * Math.sin(this.gate.ang)) < 0.5;
+    const under =
+      ball &&
+      Math.hypot(ball.pos.x - this.gate.x, ball.pos.z - this.gate.z) < this.gate.len / 2 + 0.4 &&
+      Math.abs(
+        (ball.pos.x - this.gate.x) * Math.cos(this.gate.ang) - (ball.pos.z - this.gate.z) * Math.sin(this.gate.ang),
+      ) < 0.5;
     if (!st && this.gate.drop > 0.5 && under) this.holdUntil = t + 0.5; // hold it open a moment
     const gy = this.gateY + 0.6 - (this.gateOpen(t) ? 1.5 : 0);
     this.gateBody.setNextKinematicTranslation({ x: this.gate.x, y: gy, z: this.gate.z });
@@ -862,8 +969,27 @@ class Shark extends Monster {
     if (!r) return s;
     const u = t - r.t0;
     if (u < 0.8) return { ...s, x: s.x + Math.sin(u * 60) * 0.04, ry: r.ry, wiggle: true };
-    if (u < 1.25) { const k = (u - 0.8) / 0.45; const e = k * k; return { x: r.from.x + (r.to.x - r.from.x) * e, y: s.y, z: r.from.z + (r.to.z - r.from.z) * e, ry: r.ry, dash: true }; }
-    if (u < 2.45) { const k = (u - 1.25) / 1.2; const e = k * k * (3 - 2 * k); return { x: r.to.x + (s.x - r.to.x) * e, y: s.y, z: r.to.z + (s.z - r.to.z) * e, ry: Math.atan2(s.x - r.to.x, s.z - r.to.z) }; }
+    if (u < 1.25) {
+      const k = (u - 0.8) / 0.45;
+      const e = k * k;
+      return {
+        x: r.from.x + (r.to.x - r.from.x) * e,
+        y: s.y,
+        z: r.from.z + (r.to.z - r.from.z) * e,
+        ry: r.ry,
+        dash: true,
+      };
+    }
+    if (u < 2.45) {
+      const k = (u - 1.25) / 1.2;
+      const e = k * k * (3 - 2 * k);
+      return {
+        x: r.to.x + (s.x - r.to.x) * e,
+        y: s.y,
+        z: r.to.z + (s.z - r.to.z) * e,
+        ry: Math.atan2(s.x - r.to.x, s.z - r.to.z),
+      };
+    }
     return s;
   }
   update(t) {
@@ -880,7 +1006,14 @@ class Shark extends Monster {
     if (d > (this.spec.range ?? 5) || Math.abs(bp.y - s.y) > 1.5) return;
     // aim a little past the ball, so it really rams through
     const reach = Math.min(d + 0.8, (this.spec.range ?? 5) + 0.8);
-    this.ram = { t0: t, from: { x: s.x, z: s.z }, to: { x: s.x + (dx / d) * reach, z: s.z + (dz / d) * reach }, ry: Math.atan2(dx, dz), dir: [dx / d, dz / d], hit: false };
+    this.ram = {
+      t0: t,
+      from: { x: s.x, z: s.z },
+      to: { x: s.x + (dx / d) * reach, z: s.z + (dz / d) * reach },
+      ry: Math.atan2(dx, dz),
+      dir: [dx / d, dz / d],
+      hit: false,
+    };
     sfx.play('whoosh');
   }
   frame(t) {
@@ -916,7 +1049,19 @@ class Kongre extends Monster {
     super(spec, ctx, L.g, { yOff: 0.42, colliders: [[R.ColliderDesc.capsule(0.5, 0.2).setRotation(q).setTranslation(0, 0, -0.14), 0.8]] });
     this.L = L;
     this.prev = super.at(0);
-    this.guns.push(new Gun(this, { kind: 'laser', every: [7, 10], charge: 0.8, range: 7, speed: 11, knock: 130, burst: 2, burstGap: 0.12, muzzle: () => this.L.segs[0].localToWorld(new THREE.Vector3(0, 0.06, 0.26)) }));
+    this.guns.push(
+      new Gun(this, {
+        kind: 'laser',
+        every: [7, 10],
+        charge: 0.8,
+        range: 7,
+        speed: 11,
+        knock: 130,
+        burst: 2,
+        burstGap: 0.12,
+        muzzle: () => this.L.segs[0].localToWorld(new THREE.Vector3(0, 0.06, 0.26)),
+      }),
+    );
   }
   frame(t) {
     const s = this.at(t);
@@ -939,7 +1084,18 @@ class Ninja extends Monster {
     this.nextT = 3 + this.rng.range(0, 4);
     this.dash = null; // { t0, from, to, ry, hit }
     this.prev = super.at(0);
-    this.guns.push(new Gun(this, { kind: 'laser', every: [8, 12], charge: 0.7, range: 8, speed: 13, knock: 140, ready: () => !this.dash, muzzle: () => this.L.armL.localToWorld(new THREE.Vector3(-0.26, -0.4, 0.2)) }));
+    this.guns.push(
+      new Gun(this, {
+        kind: 'laser',
+        every: [8, 12],
+        charge: 0.7,
+        range: 8,
+        speed: 13,
+        knock: 140,
+        ready: () => !this.dash,
+        muzzle: () => this.L.armL.localToWorld(new THREE.Vector3(-0.26, -0.4, 0.2)),
+      }),
+    );
   }
   /** The path, with a dash on top: raise the sword (0.6 s), dash (0.25 s), slash, walk back (1 s). */
   at(t) {
@@ -950,7 +1106,16 @@ class Ninja extends Monster {
     if (u < 0.6) return { ...s, ry: d.ry };
     if (u < 0.85) { const k = (u - 0.6) / 0.25; return { x: d.from.x + (d.to.x - d.from.x) * k, y: s.y, z: d.from.z + (d.to.z - d.from.z) * k, ry: d.ry }; }
     if (u < 1.25) return { x: d.to.x, y: s.y, z: d.to.z, ry: d.ry };
-    if (u < 2.25) { const k = (u - 1.25); const e = k * k * (3 - 2 * k); return { x: d.to.x + (s.x - d.to.x) * e, y: s.y, z: d.to.z + (s.z - d.to.z) * e, ry: Math.atan2(s.x - d.to.x, s.z - d.to.z) }; }
+    if (u < 2.25) {
+      const k = u - 1.25;
+      const e = k * k * (3 - 2 * k);
+      return {
+        x: d.to.x + (s.x - d.to.x) * e,
+        y: s.y,
+        z: d.to.z + (s.z - d.to.z) * e,
+        ry: Math.atan2(s.x - d.to.x, s.z - d.to.z),
+      };
+    }
     return s;
   }
   update(t) {
@@ -1001,7 +1166,18 @@ class Kalamar extends Monster {
     this.prev = super.at(0);
     this.grip = null;
     this.lastGrip = -99;
-    this.guns.push(new Gun(this, { kind: 'laser', every: [9, 13], charge: 0.8, range: 8, speed: 11, knock: 140, ready: () => !this.grip, muzzle: () => this.model.localToWorld(new THREE.Vector3(0, 0, 0.9)) }));
+    this.guns.push(
+      new Gun(this, {
+        kind: 'laser',
+        every: [9, 13],
+        charge: 0.8,
+        range: 8,
+        speed: 11,
+        knock: 140,
+        ready: () => !this.grip,
+        muzzle: () => this.model.localToWorld(new THREE.Vector3(0, 0, 0.9)),
+      }),
+    );
   }
   /** Where its pincers are at time t (in front of it, the way it's swimming). */
   claws(t) {
@@ -1042,7 +1218,10 @@ class Kalamar extends Monster {
     if (Math.hypot(dx, dz) > 1e-4) this.model.rotation.y = Math.atan2(dx, dz);
     this.prev = s;
     const gripping = this.grip && t < this.grip.until;
-    this.L.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * (gripping ? 12 : 4) + i) * (gripping ? 0.6 : 0.35); a.rotation.y = Math.cos(t * 3 + i) * 0.25; });
+    this.L.arms.forEach((a, i) => {
+      a.rotation.x = Math.sin(t * (gripping ? 12 : 4) + i) * (gripping ? 0.6 : 0.35);
+      a.rotation.y = Math.cos(t * 3 + i) * 0.25;
+    });
   }
 }
 
@@ -1084,8 +1263,14 @@ class MagmaBombs extends Monster {
     const glow = new THREE.MeshBasicMaterial({ color: '#ff3b1f', transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false });
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), glow);
     this.ring.rotation.x = -Math.PI / 2;
-    this.bomb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), new THREE.MeshStandardMaterial({ color: '#3a1408', emissive: '#ff5a14', emissiveIntensity: 1.1, roughness: 0.5 }));
-    this.flash = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: '#ffb36a', transparent: true, opacity: 0.8, depthWrite: false }));
+    this.bomb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 14, 10),
+      new THREE.MeshStandardMaterial({ color: '#3a1408', emissive: '#ff5a14', emissiveIntensity: 1.1, roughness: 0.5 }),
+    );
+    this.flash = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 28),
+      new THREE.MeshBasicMaterial({ color: '#ffb36a', transparent: true, opacity: 0.8, depthWrite: false }),
+    );
     this.flash.rotation.x = -Math.PI / 2;
     for (const m of [this.ring, this.bomb, this.flash]) { m.visible = false; ctx.group.add(m); }
     this.hitK = -1;

@@ -39,7 +39,10 @@ export class Weather {
         const r = 1.0 + rng.next() * 0.5;
         if (cups.some((c) => c && Math.hypot(c.x - pt.x, c.z - pt.z) < r + 1.2)) continue;
         i++;
-        const mesh = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ color: '#3a3433', transparent: true, opacity: 0.75, depthWrite: false }));
+        const mesh = new THREE.Mesh(
+          new THREE.CircleGeometry(r, 20),
+          new THREE.MeshBasicMaterial({ color: '#3a3433', transparent: true, opacity: 0.75, depthWrite: false }),
+        );
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(pt.x, pt.y + 0.025, pt.z);
         this.group.add(mesh);
@@ -97,14 +100,27 @@ export class Weather {
         const n = g ? 10 : 1;
         for (let i = 0; i < n; i++) {
           const d = g ? g.dir : 0, s = g ? 7 * g.k + 1 : 0.6;
-          this.fx.spawn({ pos: at(rnd() * 2.5), vel: [Math.sin(d) * s, 0.2, Math.cos(d) * s], color: rnd() < 0.5 ? '#e8c48c' : '#c9995a', size: 0.12 + rnd() * 0.12, life: 2 });
+          this.fx.spawn({
+            pos: at(rnd() * 2.5),
+            vel: [Math.sin(d) * s, 0.2, Math.cos(d) * s],
+            color: rnd() < 0.5 ? '#e8c48c' : '#c9995a',
+            size: 0.12 + rnd() * 0.12,
+            life: 2,
+          });
         }
         if (g) fogMul = 1 + 2.2 * g.k;
         break;
       }
       case 'ice': {
         const d = this.blizzardDir + Math.sin(t / 17) * 0.6;
-        for (let i = 0; i < 5; i++) this.fx.spawn({ pos: at(4 + rnd() * 3), vel: [Math.sin(d) * 3, -2.2, Math.cos(d) * 3], color: '#ffffff', size: 0.08 + rnd() * 0.08, life: 3 });
+        for (let i = 0; i < 5; i++)
+          this.fx.spawn({
+            pos: at(4 + rnd() * 3),
+            vel: [Math.sin(d) * 3, -2.2, Math.cos(d) * 3],
+            color: '#ffffff',
+            size: 0.08 + rnd() * 0.08,
+            life: 3,
+          });
         fogMul = 1.4;
         break;
       }
@@ -115,19 +131,48 @@ export class Weather {
         break;
       }
       case 'volcano':
-        for (let i = 0; i < 2; i++) this.fx.spawn({ pos: at(0), vel: [(rnd() - 0.5) * 0.5, 1.2 + rnd(), (rnd() - 0.5) * 0.5], color: rnd() < 0.6 ? '#ff7a1a' : '#ffd04a', size: 0.06 + rnd() * 0.06, life: 3 });
+        for (let i = 0; i < 2; i++)
+          this.fx.spawn({
+            pos: at(0),
+            vel: [(rnd() - 0.5) * 0.5, 1.2 + rnd(), (rnd() - 0.5) * 0.5],
+            color: rnd() < 0.6 ? '#ff7a1a' : '#ffd04a',
+            size: 0.06 + rnd() * 0.06,
+            life: 3,
+          });
         if (rnd() < 0.5) this.fx.spawn({ pos: at(5), vel: [0.3, -0.6, 0.2], color: '#6b6260', size: 0.1, life: 6 });
         for (const p of this.patches) p.mesh.material.opacity = 0.6 + 0.1 * Math.sin(t * 2 + p.x);
         break;
       case 'forest':
-        if (rnd() < 0.5) this.fx.spawn({ pos: at(5 + rnd() * 2), vel: [Math.sin(t) * 0.6, -0.8, 0.3], color: rnd() < 0.5 ? '#e0a020' : '#c05a1a', size: 0.14, life: 6 });
+        if (rnd() < 0.5)
+          this.fx.spawn({
+            pos: at(5 + rnd() * 2),
+            vel: [Math.sin(t) * 0.6, -0.8, 0.3],
+            color: rnd() < 0.5 ? '#e0a020' : '#c05a1a',
+            size: 0.14,
+            life: 6,
+          });
         break;
       case 'sea':
-        for (const s of this.streams) if (rnd() < 0.35) this.fx.spawn({ pos: [s[0] + (rnd() - 0.5) * 0.4, s[1] + 0.1, s[2] + (rnd() - 0.5) * 0.4], vel: [0, 1.4 + rnd(), 0], color: '#bff4ff', size: 0.07 + rnd() * 0.07, life: 3 });
+        for (const s of this.streams)
+          if (rnd() < 0.35)
+            this.fx.spawn({
+              pos: [s[0] + (rnd() - 0.5) * 0.4, s[1] + 0.1, s[2] + (rnd() - 0.5) * 0.4],
+              vel: [0, 1.4 + rnd(), 0],
+              color: '#bff4ff',
+              size: 0.07 + rnd() * 0.07,
+              life: 3,
+            });
         break;
       case 'network':
         if (g) {
-          for (let i = 0; i < 8; i++) this.fx.spawn({ pos: at(rnd() * 4), vel: [Math.sin(g.dir) * 12, 0, Math.cos(g.dir) * 12], color: rnd() < 0.5 ? '#3fa9ff' : '#9fe8ff', size: 0.07, life: 1 });
+          for (let i = 0; i < 8; i++)
+            this.fx.spawn({
+              pos: at(rnd() * 4),
+              vel: [Math.sin(g.dir) * 12, 0, Math.cos(g.dir) * 12],
+              color: rnd() < 0.5 ? '#3fa9ff' : '#9fe8ff',
+              size: 0.07,
+              life: 1,
+            });
           fogMul = 1 + 1.5 * g.k * (0.6 + 0.4 * Math.sin(t * 30));
         }
         break;

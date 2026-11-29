@@ -8,7 +8,12 @@ const ADS = [
       g.fillStyle = '#c00'; g.fillRect(w / 2 - 34, y - 40, 68, 50);
       g.fillStyle = '#fff'; g.font = 'bold 14px Orbitron'; g.textAlign = 'center'; g.fillText('XANA', w / 2, y - 10);
       g.fillStyle = '#300'; g.fillRect(w / 2 - 14, y - 120, 28, 32);
-      for (let i = 0; i < 12; i++) { g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(w / 2 - 20 + ((i * 37) % 40), y - 80 - ((t * 60 + i * 23) % 80), 3, 0, 7); g.fill(); }
+      for (let i = 0; i < 12; i++) {
+        g.fillStyle = 'rgba(255,255,255,0.6)';
+        g.beginPath();
+        g.arc(w / 2 - 20 + ((i * 37) % 40), y - 80 - ((t * 60 + i * 23) % 80), 3, 0, 7);
+        g.fill();
+      }
     },
   },
   {

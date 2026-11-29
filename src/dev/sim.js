@@ -16,7 +16,14 @@ export function simulateShot(def, { yaw, power, t0 = 0, chip = false, maxTime = 
   const ball = new Ball(physics, scene, '#fff');
   course.localBall = ball;
   course.noAttacks = true; // hornet lasers are random; leave them out of the search
-  if (onWarp) { const wa = course.warpAt; course.warpAt = (p, b) => { const r = wa(p, b); if (r) onWarp(Math.hypot(b.vel.x, b.vel.z), t); return r; }; } // t: the hole clock below
+  if (onWarp) {
+    const wa = course.warpAt;
+    course.warpAt = (p, b) => {
+      const r = wa(p, b);
+      if (r) onWarp(Math.hypot(b.vel.x, b.vel.z), t);
+      return r;
+    };
+  } // t: the hole clock below
   ball.place(from ? new THREE.Vector3(from[0], from[1] + BALL_R + 0.05, from[2]) : course.tee.clone().add(new THREE.Vector3(0, BALL_R + 0.02, 0)));
   setup?.(ball, course); // e.g. a ghost or resized ball for the cup tests
   let result = null;
@@ -113,10 +120,25 @@ export async function searchAllHIO(indices = HOLES.map((_, i) => i), log = conso
     let r = await searchHIO(i, { yawRange: 60, yawStep: 2, pMin: 0.12, pMax: 1, pStep: 0.05, t0s: [0, 2.1] });
     if (!r.hits.length && r.best.yawDeg !== undefined) {
       const b = r.best;
-      const r2 = await searchHIO(i, { centerYaw: b.yawDeg, yawRange: 3, yawStep: 0.25, pMin: Math.max(0.05, b.power - 0.08), pMax: Math.min(1, b.power + 0.08), pStep: 0.01, t0s: [b.t0, b.t0 + 0.7, b.t0 + 1.4] });
+      const r2 = await searchHIO(i, {
+        centerYaw: b.yawDeg,
+        yawRange: 3,
+        yawStep: 0.25,
+        pMin: Math.max(0.05, b.power - 0.08),
+        pMax: Math.min(1, b.power + 0.08),
+        pStep: 0.01,
+        t0s: [b.t0, b.t0 + 0.7, b.t0 + 1.4],
+      });
       r = { ...r, hits: r2.hits, refined: true, sims: r.sims + r2.sims, best: r2.best.cupDist < b.cupDist ? r2.best : b };
     }
-    out[i + 1] = { name: r.name, hits: r.hits.length, sample: r.hits.slice(0, 4), best: r.best, refined: !!r.refined, sec: Math.round((performance.now() - t) / 1000) };
+    out[i + 1] = {
+      name: r.name,
+      hits: r.hits.length,
+      sample: r.hits.slice(0, 4),
+      best: r.best,
+      refined: !!r.refined,
+      sec: Math.round((performance.now() - t) / 1000),
+    };
     log(`HIO ${i + 1} ${r.name}: ${r.hits.length} hits`, out[i + 1]);
     try { localStorage.setItem('lyokogolf.hio', JSON.stringify(out)); } catch { /* ignore */ }
   }
@@ -168,7 +190,8 @@ export async function rampTest(holes = HOLES) {
         n++;
         const p = ball.pos, where = `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`;
         const tag = `${def.id} ramp@${r.a} u=${u} off=${off} kick=${kick}`;
-        if (ball.state === 'idle' && ball.groundNormal.y < 0.99 && !ball.touchingWall() && !ball.groundMeta?.mover) flags.push(`${tag}: stopped on a slope at ${where}`);
+        if (ball.state === 'idle' && ball.groundNormal.y < 0.99 && !ball.touchingWall() && !ball.groundMeta?.mover)
+          flags.push(`${tag}: stopped on a slope at ${where}`);
         else if (ball.state === 'moving' && steps - lastMove > 600) flags.push(`${tag}: hovering at ${where}`);
         ball.dispose();
       }
@@ -276,7 +299,8 @@ export async function cupTest({
           const key = `${v}:${r.result}`;
           out.counts[key] = (out.counts[key] || 0) + 1;
           if (v === 'super' && r.result === 'hole') out.superHoled++;
-          if (entered && r.result !== 'hole' && v !== 'super') out.leaks.push({ id: def.id, v, from: s.from.map((x) => +x.toFixed(2)), sp, result: r.result, end: r.pos });
+          if (entered && r.result !== 'hole' && v !== 'super')
+            out.leaks.push({ id: def.id, v, from: s.from.map((x) => +x.toFixed(2)), sp, result: r.result, end: r.pos });
         }
       }
       await yieldNow();

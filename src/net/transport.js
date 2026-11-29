@@ -52,7 +52,15 @@ export function hostPeer(room, code, onStatus = () => {}) {
       peer.on('error', (err) => {
         console.warn('[host peer]', err.type, err);
         if (first) { first = false; peer.destroy(); return reject(err); }
-        if (peer === ctl.peer && ['network', 'server-error', 'socket-error', 'socket-closed', 'unavailable-id', 'disconnected'].includes(err.type)) { status(false); schedule(); }
+        if (
+          peer === ctl.peer &&
+          ['network', 'server-error', 'socket-error', 'socket-closed', 'unavailable-id', 'disconnected'].includes(
+            err.type,
+          )
+        ) {
+          status(false);
+          schedule();
+        }
       });
       peer.on('disconnected', () => { if (peer === ctl.peer && !ctl.destroyed) { status(false); schedule(); } });
       peer.on('connection', (conn) => {

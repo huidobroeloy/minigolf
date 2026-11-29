@@ -19,7 +19,16 @@ export function makeChevrons(color = '#7dffb0', size = 0.6, count = 3) {
   const g = new THREE.Group();
   const items = [];
   for (let i = 0; i < count; i++) {
-    const m = new THREE.Mesh(chevronGeometry(), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
+    const m = new THREE.Mesh(
+      chevronGeometry(),
+      new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.8,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
     m.scale.setScalar(size);
     g.add(m);
     items.push(m);

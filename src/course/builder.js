@@ -374,7 +374,13 @@ export function buildCourse(def, physics, scene) {
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setIndex(idx);
       geo.computeVertexNormals();
-      const m = addMesh(geo, p.look ? lookMaterial(p.look, mats) : new THREE.MeshStandardMaterial({ color: '#5a1020', roughness: 0.5, side: THREE.DoubleSide }), { cast: false });
+      const m = addMesh(
+        geo,
+        p.look
+          ? lookMaterial(p.look, mats)
+          : new THREE.MeshStandardMaterial({ color: '#5a1020', roughness: 0.5, side: THREE.DoubleSide }),
+        { cast: false },
+      );
       m.castShadow = false;
       // gold rim
       const rim = addMesh(new THREE.TorusGeometry(r1, 0.12, 8, n), lookMaterial('gold', mats));
@@ -425,7 +431,14 @@ export function buildCourse(def, physics, scene) {
       slab(half + 0.08, -0.05, 0.16, r * 2 + 0.1, 'wall');
       slab(-half - 0.08, -0.05, 0.16, r * 2 + 0.1, 'wall');
       if (p.roof !== false) slab(0, half + 0.12, half * 2 + 0.3, 0.16, 'wall');
-      const glass = new THREE.MeshPhysicalMaterial({ color: p.color || '#bfefff', transparent: true, opacity: 0.22, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+      const glass = new THREE.MeshPhysicalMaterial({
+        color: p.color || '#bfefff',
+        transparent: true,
+        opacity: 0.22,
+        roughness: 0.05,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
       const m = addMesh(geo, glass, { cast: false, receive: false });
       m.renderOrder = 2;
       // glowing rings along it so its path reads at a glance
@@ -479,7 +492,17 @@ export function buildCourse(def, physics, scene) {
       geo.rotateX(-Math.PI / 2);
       geo.translate(z.c[0], y, z.c[1]);
     } else return null;
-    const colors = { conveyor: '#ffb800', vent: '#9ff0ff', boost: '#00ff88', slow: '#6b3d1f', magma: '#ff4a00', sand: '#d9a35f', ice: '#cbefff', current: '#6fe7ff', bubble: '#bff2ff' };
+    const colors = {
+      conveyor: '#ffb800',
+      vent: '#9ff0ff',
+      boost: '#00ff88',
+      slow: '#6b3d1f',
+      magma: '#ff4a00',
+      sand: '#d9a35f',
+      ice: '#cbefff',
+      current: '#6fe7ff',
+      bubble: '#bff2ff',
+    };
     let mat;
     if (z.kind === 'lava') {
       // molten rock: dark crust plates floating on glowing magma, slowly drifting
@@ -500,7 +523,16 @@ export function buildCourse(def, physics, scene) {
     }
     if (z.kind === 'bubble') {
       const cx = z.c[0], cz = z.c[1], h = z.height ?? 4;
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(z.r, z.r, h, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#bff2ff', transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
+      const col = new THREE.Mesh(
+        new THREE.CylinderGeometry(z.r, z.r, h, 20, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: '#bff2ff',
+          transparent: true,
+          opacity: 0.12,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      );
       col.position.set(cx, y + h / 2, cz);
       group.add(col);
       const chev = makeChevrons(mats.theme.flag, z.r * 0.8);
@@ -508,15 +540,25 @@ export function buildCourse(def, physics, scene) {
       group.add(chev);
       const bubbles = [];
       const bm = new THREE.MeshBasicMaterial({ color: '#e8fbff', transparent: true, opacity: 0.7 });
-      for (let i = 0; i < 14; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.06 + (i % 3) * 0.03, 6, 4), bm); group.add(b); bubbles.push({ b, a: i * 2.4, o: i / 14 }); }
+      for (let i = 0; i < 14; i++) {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.06 + (i % 3) * 0.03, 6, 4), bm);
+        group.add(b);
+        bubbles.push({ b, a: i * 2.4, o: i / 14 });
+      }
       course.animators.push((t) => {
         chev.userData.animate(t, course.camera);
-        for (const q of bubbles) { const u = (t * 0.35 + q.o) % 1; q.b.position.set(cx + Math.cos(q.a + t) * z.r * 0.6, y + u * h, cz + Math.sin(q.a + t) * z.r * 0.6); }
+        for (const q of bubbles) {
+          const u = (t * 0.35 + q.o) % 1;
+          q.b.position.set(cx + Math.cos(q.a + t) * z.r * 0.6, y + u * h, cz + Math.sin(q.a + t) * z.r * 0.6);
+        }
       });
     }
     if (z.kind === 'conveyor' || z.kind === 'boost' || z.kind === 'current') {
       const tex = arrowTexture(colors[z.kind] || '#6fe7ff');
-      tex.repeat.set(Math.max(1, Math.round((z.rect ? Math.abs(z.rect[2] - z.rect[0]) : 2) / 1)), Math.max(1, Math.round((z.rect ? Math.abs(z.rect[3] - z.rect[1]) : 2) / 1)));
+      tex.repeat.set(
+        Math.max(1, Math.round((z.rect ? Math.abs(z.rect[2] - z.rect[0]) : 2) / 1)),
+        Math.max(1, Math.round((z.rect ? Math.abs(z.rect[3] - z.rect[1]) : 2) / 1)),
+      );
       mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, depthWrite: false });
       const dir = z.dir;
       const ang = Math.atan2(dir[0], dir[1]);
@@ -524,7 +566,19 @@ export function buildCourse(def, physics, scene) {
       tex.rotation = -ang + Math.PI;
       z.tex = tex;
     } else {
-      const slowBySector = { desert: '#b9874a', forest: '#5b3a1e', ice: '#ffffff', mountain: '#4a3f38', sector5: '#3d6cff', fortune: '#ff2bd6', volcano: '#5a2414', sea: '#2a8fd6', network: '#3fa9ff', carthage: '#ff3a5a', skid: '#1a6fb6' };
+      const slowBySector = {
+        desert: '#b9874a',
+        forest: '#5b3a1e',
+        ice: '#ffffff',
+        mountain: '#4a3f38',
+        sector5: '#3d6cff',
+        fortune: '#ff2bd6',
+        volcano: '#5a2414',
+        sea: '#2a8fd6',
+        network: '#3fa9ff',
+        carthage: '#ff3a5a',
+        skid: '#1a6fb6',
+      };
       const col = z.kind === 'slow' ? (z.color || slowBySector[def.sector] || colors.slow) : (colors[z.kind] || '#fff');
       const op = z.kind === 'vent' ? 0.35 : z.kind === 'slow' && def.sector === 'ice' ? 0.85 : 0.5;
       mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false });
@@ -541,7 +595,14 @@ export function buildCourse(def, physics, scene) {
       col.position.set(cx, y + (z.height ?? 3) / 2, cz);
       group.add(col);
       // a spring pad with "up" chevrons and the throw arc, so the jump is obvious
-      const pad = makeJumpPad({ r, color: mats.theme.flag, dir: z.push || [0, 1], launch: z.launch ?? 10.5, minSpeed: z.minSpeed ?? 2.8, smoke: def.sector === 'volcano' });
+      const pad = makeJumpPad({
+        r,
+        color: mats.theme.flag,
+        dir: z.push || [0, 1],
+        launch: z.launch ?? 10.5,
+        minSpeed: z.minSpeed ?? 2.8,
+        smoke: def.sector === 'volcano',
+      });
       pad.position.set(cx, y, cz);
       group.add(pad);
       z.pad = pad;
@@ -601,7 +662,11 @@ export function buildCourse(def, physics, scene) {
     parts.forEach((p, i) => {
       if (p.t !== 'floor' || Math.abs((p.y ?? 0) - cup.y) > 0.05) return;
       if (!clear.every(([x, z]) => pointInPoly(x, z, p.poly))) return;
-      const blocked = (p.holes || []).some((h) => (h.c ? Math.hypot(h.c[0] - cup.x, h.c[1] - cup.z) < h.r + CUP_R + 0.1 : h.poly.some(([x, z]) => Math.hypot(x - cup.x, z - cup.z) < CUP_R + 0.1)));
+      const blocked = (p.holes || []).some((h) =>
+        h.c
+          ? Math.hypot(h.c[0] - cup.x, h.c[1] - cup.z) < h.r + CUP_R + 0.1
+          : h.poly.some(([x, z]) => Math.hypot(x - cup.x, z - cup.z) < CUP_R + 0.1),
+      );
       if (blocked) return;
       parts[i] = { ...p, holes: [...(p.holes || []), { poly: ring, cup: true }] };
       cup.physical = true;
@@ -950,7 +1015,11 @@ function lavaTexture() {
   // dark crust plates (drawn wrapped so the texture tiles)
   for (let i = 0; i < 26; i++) {
     const cx = Math.random() * 256, cy = Math.random() * 256, r = 10 + Math.random() * 22;
-    const pts = Array.from({ length: 7 }, (_, a) => { const ang = (a / 7) * Math.PI * 2, rr = r * (0.7 + Math.random() * 0.4); return [Math.cos(ang) * rr, Math.sin(ang) * rr]; });
+    const pts = Array.from({ length: 7 }, (_, a) => {
+      const ang = (a / 7) * Math.PI * 2,
+        rr = r * (0.7 + Math.random() * 0.4);
+      return [Math.cos(ang) * rr, Math.sin(ang) * rr];
+    });
     g.fillStyle = `rgba(${40 + Math.random() * 30},${10 + Math.random() * 10},8,0.92)`;
     for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
       g.beginPath();
@@ -970,7 +1039,39 @@ function diceFace(n) {
   const g = c.getContext('2d');
   g.fillStyle = '#f7f3ea'; g.fillRect(0, 0, 128, 128);
   g.strokeStyle = '#d8cfbf'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120);
-  const P = { 1: [[64, 64]], 2: [[34, 34], [94, 94]], 3: [[30, 30], [64, 64], [98, 98]], 4: [[34, 34], [94, 34], [34, 94], [94, 94]], 5: [[32, 32], [96, 32], [64, 64], [32, 96], [96, 96]], 6: [[34, 28], [94, 28], [34, 64], [94, 64], [34, 100], [94, 100]] }[n];
+  const P = {
+    1: [[64, 64]],
+    2: [
+      [34, 34],
+      [94, 94],
+    ],
+    3: [
+      [30, 30],
+      [64, 64],
+      [98, 98],
+    ],
+    4: [
+      [34, 34],
+      [94, 34],
+      [34, 94],
+      [94, 94],
+    ],
+    5: [
+      [32, 32],
+      [96, 32],
+      [64, 64],
+      [32, 96],
+      [96, 96],
+    ],
+    6: [
+      [34, 28],
+      [94, 28],
+      [34, 64],
+      [94, 64],
+      [34, 100],
+      [94, 100],
+    ],
+  }[n];
   g.fillStyle = n === 1 ? '#c8102e' : '#141414';
   for (const [x, y] of P) { g.beginPath(); g.arc(x, y, n === 1 ? 16 : 12, 0, Math.PI * 2); g.fill(); }
   const t = new THREE.CanvasTexture(c);
@@ -984,7 +1085,16 @@ function arrowTexture(color) {
   const g = c.getContext('2d');
   g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, 0, 64, 64);
   g.fillStyle = color;
-  g.beginPath(); g.moveTo(32, 8); g.lineTo(56, 36); g.lineTo(42, 36); g.lineTo(42, 56); g.lineTo(22, 56); g.lineTo(22, 36); g.lineTo(8, 36); g.closePath(); g.fill();
+  g.beginPath();
+  g.moveTo(32, 8);
+  g.lineTo(56, 36);
+  g.lineTo(42, 36);
+  g.lineTo(42, 56);
+  g.lineTo(22, 56);
+  g.lineTo(22, 36);
+  g.lineTo(8, 36);
+  g.closePath();
+  g.fill();
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -1051,7 +1161,14 @@ function makeCupAt(course, group, mats, cup) {
   if (cup.physical) {
     // the hole is the way into XANA's tower: a dark shaft with glowing red data lines, rings
     // sinking down it and the eye of XANA at the bottom (all of it turns white once deactivated)
-    const wallMat = new THREE.MeshStandardMaterial({ color: '#0b0d14', roughness: 0.5, emissive: '#ff2a2a', emissiveMap: shaftTexture(), emissiveIntensity: 1.3, side: THREE.BackSide });
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: '#0b0d14',
+      roughness: 0.5,
+      emissive: '#ff2a2a',
+      emissiveMap: shaftTexture(),
+      emissiveIntensity: 1.3,
+      side: THREE.BackSide,
+    });
     const liner = new THREE.Mesh(new THREE.CylinderGeometry(CUP_R - 0.004, CUP_R - 0.004, CUP_DEPTH, 32, 1, true), wallMat);
     liner.position.set(x, y - CUP_DEPTH / 2, z);
     group.add(liner);
@@ -1059,7 +1176,13 @@ function makeCupAt(course, group, mats, cup) {
     bottom.rotation.x = -Math.PI / 2;
     bottom.position.set(x, y - CUP_DEPTH + 0.002, z);
     group.add(bottom);
-    const eyeMat = new THREE.MeshBasicMaterial({ map: TEX.xanaEyeGlow(), color: '#ff2a2a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const eyeMat = new THREE.MeshBasicMaterial({
+      map: TEX.xanaEyeGlow(),
+      color: '#ff2a2a',
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     const eye = new THREE.Mesh(new THREE.PlaneGeometry(CUP_R * 1.5, CUP_R * 1.5), eyeMat);
     eye.rotation.x = -Math.PI / 2;
     eye.position.set(x, y - CUP_DEPTH + 0.006, z);
@@ -1071,7 +1194,14 @@ function makeCupAt(course, group, mats, cup) {
       group.add(r);
       return r;
     });
-    const lipMat = new THREE.MeshBasicMaterial({ color: '#ff2a2a', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const lipMat = new THREE.MeshBasicMaterial({
+      color: '#ff2a2a',
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
     const lip = new THREE.Mesh(new THREE.RingGeometry(CUP_R - 0.05, CUP_R, 32), lipMat);
     lip.rotation.x = -Math.PI / 2;
     lip.position.set(x, y + 0.009, z);

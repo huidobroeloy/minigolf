@@ -64,7 +64,17 @@ export function seededRng(ctx, spec, tag) {
   return new RNG(`${ctx.course?.def?.id ?? 'scene'}:${tag}:${s0.x.toFixed(2)},${s0.z.toFixed(2)}`);
 }
 
-const PROJ_COLORS = { laser: '#ff2a2a', charged: '#ff6a2a', rapid: '#ff4a4a', venom: '#7dff3a', poison: '#7dff3a', firering: '#ff8a1a', ice: '#9fe8ff', mixed: '#ff2a8a', torpedo: '#ffcc55' };
+const PROJ_COLORS = {
+  laser: '#ff2a2a',
+  charged: '#ff6a2a',
+  rapid: '#ff4a4a',
+  venom: '#7dff3a',
+  poison: '#7dff3a',
+  firering: '#ff8a1a',
+  ice: '#9fe8ff',
+  mixed: '#ff2a8a',
+  torpedo: '#ffcc55',
+};
 
 /**
  * A monster's gun. It can have several abilities (cfg.modes, each with a weight `w`); one is picked
@@ -137,7 +147,11 @@ export class Gun {
     let to = null, ambient = false;
     const bp = ball?.pos;
     const driven = this.m.agent && t < this.m.agent.until;
-    const inRange = ball && Math.hypot(bp.x - from.x, bp.z - from.z) <= cfg.range && Math.abs(bp.y - from.y) < 4 && !(driven && this.m.agent.by === course.myId);
+    const inRange =
+      ball &&
+      Math.hypot(bp.x - from.x, bp.z - from.z) <= cfg.range &&
+      Math.abs(bp.y - from.y) < 4 &&
+      !(driven && this.m.agent.by === course.myId);
     // a resting ball is only targeted half the time (it can't dodge); a rolling one always
     if (inRange && canTarget(course, ball, t, { allowResting: cfg.allowResting }) && (ball.state === 'moving' || this.rng.next() < 0.5)) {
       const lead = ball.state === 'moving' ? cfg.charge * (cfg.lead ?? 0.5) : 0; // Tarantulas lead their shots fully
@@ -151,7 +165,16 @@ export class Gun {
     }
     const enraged = t < (course.enrageUntil ?? -1) || driven;
     this.nextT = t + this.rng.range(this.base.every[0], this.base.every[1]) * (enraged ? 0.5 : 1);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 28), new THREE.MeshBasicMaterial({ color: PROJ_COLORS[cfg.kind] || '#ff2a2a', transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.45, 0.6, 28),
+      new THREE.MeshBasicMaterial({
+        color: PROJ_COLORS[cfg.kind] || '#ff2a2a',
+        transparent: true,
+        opacity: 0.7,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
     ring.rotation.x = -Math.PI / 2;
     ring.position.copy(to).add(new THREE.Vector3(0, 0.03, 0));
     this.ctx.group.add(ring);
@@ -203,7 +226,15 @@ export class Gun {
       mesh.lookAt(spot);
     }
     if (!beam) mesh.position.copy(from);
-    const flash = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: PROJ_COLORS[cfg.kind] || '#ff2a2a', transparent: true, opacity: 0.8, depthWrite: false }));
+    const flash = new THREE.Mesh(
+      new THREE.CircleGeometry(0.55, 20),
+      new THREE.MeshBasicMaterial({
+        color: PROJ_COLORS[cfg.kind] || '#ff2a2a',
+        transparent: true,
+        opacity: 0.8,
+        depthWrite: false,
+      }),
+    );
     flash.rotation.x = -Math.PI / 2;
     flash.position.copy(spot).add(new THREE.Vector3(0, 0.03, 0));
     flash.visible = false;
@@ -221,7 +252,11 @@ export class Gun {
       if (s.cfg.homing && !s.landed && k < 0.85) {
         // a torpedo bends toward your ball while it travels (gently: you can outrun it)
         const bp = this.ctx.course.localBall?.pos;
-        if (bp && Math.hypot(bp.x - s.to.x, bp.z - s.to.z) < 4) { s.to.x += (bp.x - s.to.x) * 0.04; s.to.z += (bp.z - s.to.z) * 0.04; s.flash.position.set(s.to.x, s.to.y + 0.03, s.to.z); }
+        if (bp && Math.hypot(bp.x - s.to.x, bp.z - s.to.z) < 4) {
+          s.to.x += (bp.x - s.to.x) * 0.04;
+          s.to.z += (bp.z - s.to.z) * 0.04;
+          s.flash.position.set(s.to.x, s.to.y + 0.03, s.to.z);
+        }
       }
       if (!beam) {
         s.mesh.position.lerpVectors(s.from, s.to, Math.min(1, k));
@@ -256,7 +291,10 @@ export class Gun {
   addPuddle(at, t) {
     const y = this.ctx.course.floorYAt(at.x, at.z);
     if (y === null) return;
-    const mesh = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), new THREE.MeshBasicMaterial({ color: '#6fe03a', transparent: true, opacity: 0.6, depthWrite: false }));
+    const mesh = new THREE.Mesh(
+      new THREE.CircleGeometry(0.9, 24),
+      new THREE.MeshBasicMaterial({ color: '#6fe03a', transparent: true, opacity: 0.6, depthWrite: false }),
+    );
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(at.x, y + 0.02, at.z);
     this.ctx.group.add(mesh);
@@ -286,7 +324,8 @@ export class Gun {
         out.wake = true;
       }
       // a burst only counts as one hit (the cooldown starts with the first)
-      if (s.cfg.status || t - (this.ctx.course.monsterHitAt ?? -99) > 1) landHit(this.ctx.course, s.cfg.status || this.m.spec.type, t, damageFor(this.m.spec.type, s.cfg.kind));
+      if (s.cfg.status || t - (this.ctx.course.monsterHitAt ?? -99) > 1)
+        landHit(this.ctx.course, s.cfg.status || this.m.spec.type, t, damageFor(this.m.spec.type, s.cfg.kind));
     }
   }
 
@@ -356,7 +395,15 @@ export class MineLayer {
       const dx = p.x - mn.x, dz = p.z - mn.z, d = Math.hypot(dx, dz);
       if (d > 0.75 || Math.abs(p.y - mn.y) > 1) continue;
       mn.gone = true;
-      for (let i = 0; i < 30; i++) this.ctx.particles?.spawn?.({ pos: [mn.x, mn.y + 0.2, mn.z], vel: [(Math.random() - 0.5) * 5, Math.random() * 4, (Math.random() - 0.5) * 5], color: i % 2 ? '#ff2a2a' : '#ffb36a', size: 0.2, life: 0.7, gravity: 6 });
+      for (let i = 0; i < 30; i++)
+        this.ctx.particles?.spawn?.({
+          pos: [mn.x, mn.y + 0.2, mn.z],
+          vel: [(Math.random() - 0.5) * 5, Math.random() * 4, (Math.random() - 0.5) * 5],
+          color: i % 2 ? '#ff2a2a' : '#ffb36a',
+          size: 0.2,
+          life: 0.7,
+          gravity: 6,
+        });
       sfx.play('rumble');
       // the blast throws the ball away from the mine
       const k = 520 / (d || 0.3);

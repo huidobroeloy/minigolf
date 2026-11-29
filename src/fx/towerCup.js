@@ -16,7 +16,15 @@ export function makeTowerHolo({ aura = XANA_RED, mini = false } = {}) {
   const g = new THREE.Group();
   const h = mini ? 1.3 : 2.5, r = mini ? 0.15 : 0.24, base = mini ? 0.55 : 0.75;
   const add = (m) => { m.renderOrder = 3; g.add(m); return m; };
-  const glass = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const glass = (color, opacity) =>
+    new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
   const body = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28, 1, true), glass(aura, 0.45)));
   body.position.y = base + h / 2;
   const core = add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, h * 0.96, 16, 1, true), glass('#ffffff', 0.12)));
@@ -95,11 +103,29 @@ export class TowerTrip {
     this.inside = makeTowerInterior();
     this.inside.position.set(this.cup.x, -120, this.cup.z);
     this.scene.add(this.inside);
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.35, 28, 20), new THREE.MeshPhysicalMaterial({ color: this.color, clearcoat: 1, roughness: 0.2, emissive: this.color, emissiveIntensity: 0.25 }));
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, 28, 20),
+      new THREE.MeshPhysicalMaterial({
+        color: this.color,
+        clearcoat: 1,
+        roughness: 0.2,
+        emissive: this.color,
+        emissiveIntensity: 0.25,
+      }),
+    );
     applyCharacter(m.material, this.color);
     this.ball = m;
     this.inside.add(m);
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), new THREE.MeshBasicMaterial({ color: '#bfefff', transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 20, 14),
+      new THREE.MeshBasicMaterial({
+        color: '#bfefff',
+        transparent: true,
+        opacity: 0.25,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
     m.add(glow);
     this.savedFog = this.scene.fog;
     this.scene.fog = null;

@@ -30,7 +30,12 @@ export class Targeting {
     this.cursor = null;   // current point under the pointer
     this.dragging = false;
     this.buildPreview();
-    const verb = { point: 'Click a spot', pointdir: 'Click where it starts and drag where it drifts', dir: 'Drag an arrow across the course', line: 'Drag a line: over floor = wall, across a gap = bridge' }[this.aim];
+    const verb = {
+      point: 'Click a spot',
+      pointdir: 'Click where it starts and drag where it drifts',
+      dir: 'Drag an arrow across the course',
+      line: 'Drag a line: over floor = wall, across a gap = bridge',
+    }[this.aim];
     client.ui.setHint(`${this.def.icon} <b>${this.def.name}</b> — ${verb} · right-drag/WASD pan · wheel zoom · <kbd>Esc</kbd> cancel`);
     client.ui.setTargeting(true);
   }
@@ -38,7 +43,17 @@ export class Targeting {
   // ---------- previews ----------
   buildPreview() {
     const mk = (geo, color, opacity = 0.75) => {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(
+        geo,
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          depthTest: false,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        }),
+      );
       m.renderOrder = 20;
       return m;
     };
@@ -152,7 +167,11 @@ export class Targeting {
     this.dragging = true;
     this.downScreen = [e.clientX, e.clientY];
     if (this.aim === 'point') { this.cursor = p; return; }
-    if ((this.aim === 'pointdir' || this.aim === 'line') && !this.okPoint(p)) { this.dragging = false; this.client.ui.toast('Pick a spot on the course, away from the cup'); return; }
+    if ((this.aim === 'pointdir' || this.aim === 'line') && !this.okPoint(p)) {
+      this.dragging = false;
+      this.client.ui.toast('Pick a spot on the course, away from the cup');
+      return;
+    }
     this.anchor = p;
   }
 

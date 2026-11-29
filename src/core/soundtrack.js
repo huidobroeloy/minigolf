@@ -132,7 +132,16 @@ class Soundtrack {
     for (const [slot, tr] of this.local) {
       const b64 = await blobToBase64(tr.blob);
       const total = Math.ceil(b64.length / CHUNK);
-      for (let i = 0; i < total; i++) msgs.push({ t: 'track', slot, name: tr.name, mime: tr.blob.type || 'audio/mpeg', seq: i, total, data: b64.slice(i * CHUNK, (i + 1) * CHUNK) });
+      for (let i = 0; i < total; i++)
+        msgs.push({
+          t: 'track',
+          slot,
+          name: tr.name,
+          mime: tr.blob.type || 'audio/mpeg',
+          seq: i,
+          total,
+          data: b64.slice(i * CHUNK, (i + 1) * CHUNK),
+        });
     }
     return msgs;
   }

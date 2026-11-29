@@ -232,11 +232,24 @@ export function makePickup(color = '#3da5ff') {
   eye.position.y = 1.72;
   float.add(eye);
   // a soft glow on the floor beneath it (no hard base, nothing that looks solid)
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: glowTex(), color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const pool = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.3, 1.3),
+    new THREE.MeshBasicMaterial({
+      map: glowTex(),
+      color,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
   pool.rotation.x = -Math.PI / 2;
   pool.position.y = 0.03;
   g.add(pool);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.48, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.44, 0.48, 40),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }),
+  );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.025;
   g.add(ring);

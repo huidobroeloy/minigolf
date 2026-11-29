@@ -127,7 +127,16 @@ export class MarabountaSwarm {
     const y = (this.course.floorYAt(...this.pointAt(0)) ?? 0) + 1.1;
     const g = new THREE.Group();
     g.position.set(x, y, z);
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), new THREE.MeshStandardMaterial({ color: '#1b1222', emissive: FRESH, emissiveIntensity: 0.4, flatShading: true, roughness: 0.5 }));
+    const core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.42, 1),
+      new THREE.MeshStandardMaterial({
+        color: '#1b1222',
+        emissive: FRESH,
+        emissiveIntensity: 0.4,
+        flatShading: true,
+        roughness: 0.5,
+      }),
+    );
     g.add(core);
     const kids = [];
     for (let i = 0; i < 6; i++) {

@@ -36,7 +36,15 @@ export async function greenAudit({ holes = null, yawRange = 30, yawStep = 3, pSt
       }
       await new Promise((res) => setTimeout(res, 0)); // keep the page alive
     }
-    const row = { i, id: def.id, par: def.par, dist: +Math.hypot(def.cup[0] - from[0], def.cup[2] - from[2]).toFixed(1), shots: n, holed: +(holed / n * 100).toFixed(1), near: +(near / n * 100).toFixed(1) };
+    const row = {
+      i,
+      id: def.id,
+      par: def.par,
+      dist: +Math.hypot(def.cup[0] - from[0], def.cup[2] - from[2]).toFixed(1),
+      shots: n,
+      holed: +((holed / n) * 100).toFixed(1),
+      near: +((near / n) * 100).toFixed(1),
+    };
     row.ease = +(row.holed * 3 + row.near).toFixed(1);
     out.push(row);
     onProgress?.(row);
@@ -59,7 +67,13 @@ export async function puttAudit({ holes = null, r = 3, onProgress = null } = {})
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2, x = def.cup[0] + Math.sin(a) * r, z = def.cup[2] + Math.cos(a) * r;
       const y = course.floorYAt(x, z);
-      if (y !== null && Math.abs(y - def.cup[1]) < 0.6 && !course.lavaAt?.({ x, y: y + 0.18, z }, { radius: 0.18, mods: {} }) && !course.unsafeAt?.({ x, y: y + 0.2, z })) spots.push([x, y, z]);
+      if (
+        y !== null &&
+        Math.abs(y - def.cup[1]) < 0.6 &&
+        !course.lavaAt?.({ x, y: y + 0.18, z }, { radius: 0.18, mods: {} }) &&
+        !course.unsafeAt?.({ x, y: y + 0.2, z })
+      )
+        spots.push([x, y, z]);
     }
     course.dispose(); physics.dispose();
     let n = 0, holed = 0;

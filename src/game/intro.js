@@ -65,7 +65,11 @@ export class Intro {
     addEventListener('resize', this.resize);
     // XANA strikes hole 1's sector: the 3D part is hole 1 itself
     app.hideBackdrop();
-    app.showBackdrop(firstHole !== null && HOLES[firstHole] ? [HOLES[firstHole]] : HOLES.filter((h) => ['desert', 'forest', 'ice', 'mountain'].includes(h.sector)));
+    app.showBackdrop(
+      firstHole !== null && HOLES[firstHole]
+        ? [HOLES[firstHole]]
+        : HOLES.filter((h) => ['desert', 'forest', 'ice', 'mountain'].includes(h.sector)),
+    );
     this.b = app.backdrop;
     this.sector = this.b.course.def?.sector || 'forest';
     this.el.querySelector('.in-sub').textContent = `SECTOR: ${(SECTOR_NAMES[this.sector] || this.sector).toUpperCase()}`;
@@ -136,7 +140,11 @@ export class Intro {
     });
     // a sweeping scan line
     const sweep = (t * 1.6) % (Math.PI * 2);
-    g.strokeStyle = 'rgba(120,255,255,0.35)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(sweep) * R * 1.5, cy + Math.sin(sweep) * R * 1.5); g.stroke();
+    g.strokeStyle = 'rgba(120,255,255,0.35)';
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.lineTo(cx + Math.cos(sweep) * R * 1.5, cy + Math.sin(sweep) * R * 1.5);
+    g.stroke();
     g.textAlign = 'left';
     this.el.querySelector('.in-alert').classList.toggle('on', t > 1.2);
     if (t > 1.2 && t > this.nextBeep) { this.nextBeep = t + 0.7; sfx.play('buzzer'); }
@@ -247,7 +255,15 @@ export class Intro {
       m.visible = false;
       g.add(m);
       const rings = [0, 1, 2].map(() => {
-        const r = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 6, 32), new THREE.MeshBasicMaterial({ color: '#d8fbff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const r = new THREE.Mesh(
+          new THREE.TorusGeometry(0.34, 0.02, 6, 32),
+          new THREE.MeshBasicMaterial({
+            color: '#d8fbff',
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          }),
+        );
         r.rotation.x = Math.PI / 2;
         r.visible = false;
         g.add(r);

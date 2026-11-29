@@ -15,7 +15,11 @@ const GROUND = {
   guardian: { r: 0.8 },
   creeper: { period: 4, phase: 0.15, still: true }, boulder: { size: 0.6, y: 0.6 },
 };
-const FLYERS = { hornet: { y: 2.3, aim: 'ball' }, manta: { y: 1.2, size: 0.8 }, scyphozoa: { y: 2.6, grab: [0, 0.3, -6], grabs: true } }; // its tentacles grab instead of bouncing
+const FLYERS = {
+  hornet: { y: 2.3, aim: 'ball' },
+  manta: { y: 1.2, size: 0.8 },
+  scyphozoa: { y: 2.6, grab: [0, 0.3, -6], grabs: true },
+}; // its tentacles grab instead of bouncing
 // not tested: background giants, sweeping arms (force-based by design), bombs without a body, the boss hole
 const SKIP = ['kolossus', 'magma', 'kolossusBoss', 'marabounta', 'fang']; // the vines are a carpet; the Core's jaws are a door
 
@@ -60,7 +64,13 @@ function shape(m, t) {
   return { c, hx: s.x / 2, hz: s.z / 2, y0: box.min.y, y1: box.max.y };
 }
 
-const dims = (sh, y = 0) => ({ hx: +sh.hx.toFixed(2), hz: +sh.hz.toFixed(2), y0: +(sh.y0 - y).toFixed(2), y1: +(sh.y1 - y).toFixed(2), cy: +(sh.c.y - y).toFixed(2) });
+const dims = (sh, y = 0) => ({
+  hx: +sh.hx.toFixed(2),
+  hz: +sh.hz.toFixed(2),
+  y0: +(sh.y0 - y).toFixed(2),
+  y1: +(sh.y1 - y).toFixed(2),
+  cy: +(sh.c.y - y).toFixed(2),
+});
 
 function rollAt(type, extra) {
   const spec = { t: 'monster', type, p: [0, extra.y ?? 0, 0], ...extra };

@@ -33,7 +33,24 @@ export const ACHIEVEMENTS = [
   { id: 'xana', icon: '👁️', name: 'XANA wins', desc: 'Win a match as XANA', test: (s) => s.xanaWins >= 1, trail: 'xana' },
 ];
 
-const BLANK = { holes: 0, aces: 0, towers: 0, under3: 0, longest: 0, devirt: 0, survivor: 0, slashed: 0, powerups: 0, specials: 0, fortuneWon: 0, wins: 0, matches: 0, worldcups: 0, xanaWins: 0, strokes: 0 };
+const BLANK = {
+  holes: 0,
+  aces: 0,
+  towers: 0,
+  under3: 0,
+  longest: 0,
+  devirt: 0,
+  survivor: 0,
+  slashed: 0,
+  powerups: 0,
+  specials: 0,
+  fortuneWon: 0,
+  wins: 0,
+  matches: 0,
+  worldcups: 0,
+  xanaWins: 0,
+  strokes: 0,
+};
 
 export class Stats {
   constructor() {
