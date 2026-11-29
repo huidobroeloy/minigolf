@@ -272,7 +272,7 @@ export class Intro {
     const cc = b.course.center, R = Math.max(b.course.size.x, b.course.size.z) * 0.7 + 6;
     cam.position.set(cc.x + Math.cos(b.t * 0.08) * R, cc.y + R * 0.55, cc.z + Math.sin(b.t * 0.08) * R);
     cam.lookAt(cc);
-    el.style.opacity = String(Math.min(1, u / 0.6, (T_END - T_TITLE - u) / 0.6));
+    el.style.opacity = String(Math.min(1, u / 0.6, (this.T_END - this.T_TITLE - u) / 0.6));
   }
 
   finish() {
